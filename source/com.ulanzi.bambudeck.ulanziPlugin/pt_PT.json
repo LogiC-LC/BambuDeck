@@ -1,0 +1,115 @@
+{
+  "Name": "Bambu Deck",
+  "Category": "Bambu Deck",
+  "Description": "Monitorização local e na nuvem de impressoras Bambu Lab",
+  "Actions": [
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.progress",
+      "Name": "Progresso da impressão",
+      "States": [
+        {
+          "Name": "Progresso da impressão"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.remaining",
+      "Name": "Tempo restante",
+      "States": [
+        {
+          "Name": "Tempo restante"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.eta",
+      "Name": "Fim estimado",
+      "States": [
+        {
+          "Name": "Fim estimado"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.nozzle",
+      "Name": "Temperatura do bico",
+      "States": [
+        {
+          "Name": "Temperatura do bico"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.bed",
+      "Name": "Temperatura da mesa aquecida",
+      "States": [
+        {
+          "Name": "Temperatura da mesa aquecida"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.chamber",
+      "Name": "Temperatura da câmara",
+      "States": [
+        {
+          "Name": "Temperatura da câmara"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.layers",
+      "Name": "Camadas da impressão",
+      "States": [
+        {
+          "Name": "Camadas da impressão"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.fan",
+      "Name": "Velocidade da ventoinha da peça",
+      "States": [
+        {
+          "Name": "Velocidade da ventoinha da peça"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.status",
+      "Name": "Estado da impressão",
+      "States": [
+        {
+          "Name": "Estado da impressão"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.online",
+      "Name": "Disponibilidade da impressora",
+      "States": [
+        {
+          "Name": "Disponibilidade da impressora"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.job",
+      "Name": "Trabalho de impressão atual",
+      "States": [
+        {
+          "Name": "Trabalho de impressão atual"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.reconnect",
+      "Name": "Estado da ligação e religação",
+      "States": [
+        {
+          "Name": "Estado da ligação e religação"
+        }
+      ]
+    }
+  ]
+}

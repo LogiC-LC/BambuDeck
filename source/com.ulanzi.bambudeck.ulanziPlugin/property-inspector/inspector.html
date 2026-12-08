@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bambu Deck</title>
+  <link rel="stylesheet" href="inspector.css">
+  <script defer src="sdk/constants.js"></script>
+  <script defer src="sdk/eventEmitter.js"></script>
+  <script defer src="sdk/utils.js"></script>
+  <script defer src="sdk/ulanziApi.js"></script>
+  <script defer src="../assets/i18n/copy.js"></script>
+  <script defer src="../assets/i18n/locales.js"></script>
+  <script defer src="inspector.js"></script>
+</head>
+<body>
+  <form class="uspi-wrapper" id="printer" autocomplete="off">
+    <div class="fields">
+      <label for="mode" data-string="mode">连接方式</label>
+      <select id="mode">
+        <option value="lan" data-string="lan">局域网</option>
+        <option value="cloud" data-string="cloud">拓竹云</option>
+      </select>
+    </div>
+    <section id="lan-panel" class="fields">
+      <label for="name" data-string="name">打印机名称</label>
+      <input id="name" type="text" maxlength="48" spellcheck="false">
+      <label for="ip" data-string="ip">IP 地址</label>
+      <input id="ip" type="text" required maxlength="45" spellcheck="false" placeholder="192.168.1.100">
+      <label for="serial" data-string="serial">序列号</label>
+      <input id="serial" type="text" required minlength="4" maxlength="32" pattern="[A-Za-z0-9]{4,32}" spellcheck="false">
+      <label for="code" data-string="code">LAN 访问码</label>
+      <input id="code" type="password" minlength="8" maxlength="8" autocomplete="new-password" spellcheck="false" aria-describedby="code-hint">
+      <small id="code-hint" class="detail" data-string="codeHint">请填写打印机的 8 位 LAN 访问码。</small>
+    </section>
+    <section id="cloud-panel" hidden>
+      <div class="fields">
+        <label for="cloud-region" data-string="cloudRegion">服务器</label>
+        <select id="cloud-region">
+          <option value="international" data-string="international">国际</option>
+          <option value="cn" data-string="cn">中国大陆</option>
+        </select>
+        <div class="cloud-status" id="cloud-status"></div>
+        <small class="detail" id="cloud-cn-hint" data-string="cloudCnHint" hidden>中国大陆手机号账号请选择 Access Token。</small>
+      </div>
+      <div class="fields" id="cloud-login-fields">
+        <label for="cloud-method" data-string="cloudMethod">登录方式</label>
+        <select id="cloud-method">
+          <option value="email" data-string="emailMethod">邮箱验证码</option>
+          <option value="password" data-string="passwordMethod">账号密码</option>
+          <option value="token" data-string="tokenMethod">Access Token</option>
+        </select>
+        <label for="cloud-email" data-string="cloudEmail">账号邮箱</label>
+        <input id="cloud-email" type="email" maxlength="254" spellcheck="false" placeholder="name@example.com">
+        <label for="cloud-password" data-string="cloudPassword">账号密码</label>
+        <input id="cloud-password" type="password" maxlength="512" autocomplete="new-password">
+        <label for="cloud-token" data-string="cloudToken">Access Token</label>
+        <input id="cloud-token" type="password" maxlength="2302" autocomplete="new-password" spellcheck="false" aria-describedby="token-guide">
+        <a id="token-guide" class="token-guide-link" href="./help/token.html" target="_blank"
+          rel="noopener noreferrer" data-string="tokenGuide" hidden>如何获取 Token</a>
+        <div class="buttons">
+          <button id="cloud-start" type="button" class="primary" data-string="cloudSend">发送验证码</button>
+        </div>
+      </div>
+      <div class="fields" id="cloud-challenge-fields" hidden>
+        <label for="cloud-code" id="cloud-code-label">邮箱验证码</label>
+        <input id="cloud-code" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-describedby="challenge-hint">
+        <small id="challenge-hint" class="detail"></small>
+        <div class="buttons">
+          <button id="cloud-verify" type="button" class="primary" data-string="cloudVerify">验证并登录</button>
+          <button id="cloud-cancel" type="button" data-string="cloudCancel">取消验证</button>
+        </div>
+      </div>
+      <div class="fields" id="cloud-device-fields" hidden>
+        <label for="cloud-printer" data-string="cloudPrinter">绑定的打印机</label>
+        <select id="cloud-printer"></select>
+        <div class="buttons">
+          <button id="cloud-list" type="button" data-string="cloudList">刷新列表</button>
+          <button id="cloud-replace" type="button" data-string="cloudReplace">更换账号</button>
+        </div>
+      </div>
+      <div class="fields" id="cloud-account-fields" hidden>
+        <div class="buttons">
+          <button id="cloud-keep" type="button" data-string="cloudKeep" hidden>返回当前账号</button>
+          <button id="cloud-logout" type="button" data-string="cloudLogout">退出云账号</button>
+        </div>
+      </div>
+    </section>
+    <div class="fields">
+      <label for="refresh" data-string="refresh">刷新间隔 (ms)</label>
+      <input id="refresh" type="number" min="500" max="5000" step="1" required value="1000" aria-describedby="refresh-hint">
+      <small id="refresh-hint" class="detail" data-string="refreshHint">500–5000 ms，默认 1000 ms。</small>
+      <div class="buttons">
+        <button id="save" type="submit" disabled data-string="save">保存设置</button>
+        <button id="test" type="button" disabled data-string="test">测试连接</button>
+      </div>
+    </div>
+    <output id="result" role="status" aria-live="polite">正在读取设置…</output>
+  </form>
+</body>
+</html>

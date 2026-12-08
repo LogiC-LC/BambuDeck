@@ -1,0 +1,13 @@
+Bambu Deck R1.0
+
+MQTT protocol and field interpretation follow BambuHelper (MIT), commit
+b159675437c2843d1fd64f0dbe91b7a94ade4af6. See BambuHelper-MIT.txt.
+
+property-inspector/sdk/ contains the Ulanzi official HTML SDK
+(plugin-common-html commit 79de0b0b087546e684afd23f97223f7a7bc392da).
+plugin/host.js adapts the wire interface of Ulanzi plugin-common-node
+commit 9e478b2586a4ebdadbd590fc8f80519df18a8d32. See Ulanzi-Apache-2.0.txt.
+The HTML SDK is distributed as supplied. The Node adapter changes input
+validation, payload logging and response construction.
+
+The MQTT.js, ws and transitive npm dependency notices are bundled in node_modules.

@@ -1,0 +1,22 @@
+{
+  "name": "bambudeck",
+  "version": "1.2.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.12.2"
+  },
+  "dependencies": {
+    "mqtt": "5.17.0",
+    "ws": "8.23.1"
+  },
+  "scripts": {
+    "start": "node plugin/app.js",
+    "test": "node --test ../test/core.test.mjs ../test/wire.test.mjs ../test/cloud.test.mjs",
+    "assets": "node ../scripts/generate-assets.mjs",
+    "package": "node ../scripts/package.mjs"
+  },
+  "devDependencies": {
+    "fflate": "0.8.3"
+  }
+}

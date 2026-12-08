@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>如何获取 Access Token · Bambu Deck</title>
+  <link rel="stylesheet" href="token.css">
+  <script defer src="../../assets/i18n/copy.js"></script>
+  <script defer src="../../assets/i18n/locales.js"></script>
+  <script defer src="token.js"></script>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <div>
+        <p class="product">Bambu Deck</p>
+        <h1 data-copy="title">如何获取 Access Token</h1>
+        <p class="intro-text" data-copy="intro">在 MakerWorld 登录自己的拓竹账号后，将浏览器中的 Token 粘贴回插件。</p>
+      </div>
+      <div class="options">
+        <label for="region" data-copy="region">账号地区</label>
+        <select id="region">
+          <option value="cn" data-copy="cn">中国大陆</option>
+          <option value="international" data-copy="international">国际</option>
+        </select>
+      </div>
+    </header>
+
+    <ol class="steps">
+      <li class="step">
+        <h2 data-copy="signIn">登录 MakerWorld</h2>
+        <div class="login-row">
+          <p data-copy="signInDesc">打开与拓竹账号同地区的站点，并在浏览器里完成登录。</p>
+          <a class="makerworld" id="makerworld" href="https://makerworld.com.cn/" target="_blank" rel="noopener noreferrer">打开 makerworld.com.cn</a>
+        </div>
+        <h3 data-copy="devtools">在登录后的网页打开开发者工具</h3>
+        <dl class="shortcuts">
+          <div>
+            <dt>Windows</dt>
+            <dd><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>I</kbd> <span data-copy="or">或</span> <kbd>F12</kbd></dd>
+          </div>
+          <div>
+            <dt>macOS</dt>
+            <dd><kbd>⌘ Command</kbd> + <kbd>⌥ Option</kbd> + <kbd>I</kbd></dd>
+          </div>
+        </dl>
+        <p class="note" data-copy="safariSetup">Safari 首次使用时，在「设置 → 高级」启用网页开发者功能。较旧版本的选项为「在菜单栏中显示开发菜单」。</p>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="application">找到「应用」工具</h2>
+        <p data-copy="applicationDesc">在 Chrome 或 Edge 的开发者工具中，选择「应用」或「应用程序」（Application）。标签藏起来时，可在工具栏的「+」或「»」里找。</p>
+        <figure class="toolbar">
+          <div class="toolbar-crop">
+            <img src="devtools-toolbar.png" width="798" height="291" alt="示例中的红色箭头指向开发者工具栏的加号" data-alt="toolbarAlt">
+          </div>
+          <figcaption data-copy="toolbarCaption">图示为带「+」入口的工具栏。Safari 直接打开「存储」（Storage）。</figcaption>
+        </figure>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="find">在 Cookies 中找到 token</h2>
+        <p data-copy="findDesc">在左栏展开「存储 → Cookies」，选当前 MakerWorld 域名。点击名称恰好为 token 的一行，复制对应 Value 的完整文本。Chrome 或 Edge 也可从表格下方的 Cookie Value 读取完整值。</p>
+        <figure class="cookies">
+          <div class="cookie-diagram">
+            <div class="site-tree">
+              <strong data-copy="storage">存储 / Storage</strong>
+              <span>▾ Cookies</span>
+              <span class="site-selected" id="site-example">makerworld.com.cn</span>
+            </div>
+            <div class="cookie-data">
+              <table aria-label="Cookie 示例" data-aria="cookieTable">
+                <thead><tr><th scope="col">Name</th><th scope="col">Value</th></tr></thead>
+                <tbody>
+                  <tr><td><code>token</code></td><td><span class="redacted">••••••••••••</span></td></tr>
+                </tbody>
+              </table>
+              <div class="value-callout" data-copy="copyHere">↑ 复制这一行的完整 Value</div>
+            </div>
+          </div>
+          <figcaption data-copy="cookieCaption">示意图中的值已遮盖。请选择名为 token 的这一行。</figcaption>
+        </figure>
+        <p class="note" data-copy="missing">找不到 token 时，确认网页确实已登录，再刷新 MakerWorld 页面。</p>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="paste">回到 Bambu Deck 验证</h2>
+        <p data-copy="pasteDesc">在插件中选择同一账号地区，将完整值粘贴到 Access Token，点击「验证 Token」。验证成功后，选择打印机并保存设置。</p>
+        <p class="privacy" data-copy="privacy">Token 相当于账号密码。仅粘贴到插件的 Access Token 输入框，分享截图或日志前先遮盖凭据信息。</p>
+      </li>
+    </ol>
+  </main>
+</body>
+</html>

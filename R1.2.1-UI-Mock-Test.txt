@@ -1,0 +1,1 @@
+Studio language was applied to the inspector, local guide, and SVGs in all seven languages with simulated data.

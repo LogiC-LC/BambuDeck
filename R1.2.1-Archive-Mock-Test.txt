@@ -1,0 +1,1 @@
+Archive smoke passed: dependency checks, WebSocket handshake, encrypted settings, TLS MQTT mock, SVG, and cleanup.

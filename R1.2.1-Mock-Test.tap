@@ -1,0 +1,181 @@
+
+> bambudeck@1.2.1 test
+> node --test ../test/core.test.mjs ../test/wire.test.mjs ../test/cloud.test.mjs
+
+TAP version 13
+# Subtest: cloud email flow uses region endpoints and binds printers with a single bearer credential
+ok 1 - cloud email flow uses region endpoints and binds printers with a single bearer credential
+  ---
+  duration_ms: 1.567333
+  ...
+# Subtest: password TOTP uses the site CSRF handshake and keeps unrelated cookies out
+ok 2 - password TOTP uses the site CSRF handshake and keeps unrelated cookies out
+  ---
+  duration_ms: 0.234625
+  ...
+# Subtest: rate limit, forbidden replies, missing CSRF and redirects never trigger fallback requests
+ok 3 - rate limit, forbidden replies, missing CSRF and redirects never trigger fallback requests
+  ---
+  duration_ms: 0.611
+  ...
+# Subtest: expired JWT is declined offline while active JWT uses its uid without querying profile
+ok 4 - expired JWT is declined offline while active JWT uses its uid without querying profile
+  ---
+  duration_ms: 0.169625
+  ...
+# Subtest: cloud account persists only nonsecret printer settings and signs out of the vault
+ok 5 - cloud account persists only nonsecret printer settings and signs out of the vault
+  ---
+  duration_ms: 2.472958
+  ...
+# Subtest: rejected credentials cool down and a vault failure never falls back to file storage
+ok 6 - rejected credentials cool down and a vault failure never falls back to file storage
+  ---
+  duration_ms: 0.315959
+  ...
+# Subtest: Windows and macOS vault adapters keep secrets off command arguments
+ok 7 - Windows and macOS vault adapters keep secrets off command arguments
+  ---
+  duration_ms: 0.44625
+  ...
+# Subtest: hybrid inspector envelope supports long tokens and rejects tampering
+ok 8 - hybrid inspector envelope supports long tokens and rejects tampering
+  ---
+  duration_ms: 76.745125
+  ...
+# Subtest: cloud MQTT uses verified TLS, one startup pushall, and passive connection testing
+ok 9 - cloud MQTT uses verified TLS, one startup pushall, and passive connection testing
+  ---
+  duration_ms: 1.464458
+  ...
+# Subtest: cloud MQTT stops on auth, blocks stale token connections, and bounds rate-limit retries
+ok 10 - cloud MQTT stops on auth, blocks stale token connections, and bounds rate-limit retries
+  ---
+  duration_ms: 1.122333
+  ...
+# Subtest: switching LAN and cloud for the same serial retires the old socket before starting, across keys
+ok 11 - switching LAN and cloud for the same serial retires the old socket before starting, across keys
+  ---
+  duration_ms: 113.683292
+  ...
+# Subtest: mainland token authorization uses only mainland API routes and rejects a missing region
+ok 12 - mainland token authorization uses only mainland API routes and rejects a missing region
+  ---
+  duration_ms: 0.164792
+  ...
+# Subtest: mainland phone login guides users to Access Token without requesting an email login
+ok 13 - mainland phone login guides users to Access Token without requesting an email login
+  ---
+  duration_ms: 0.226583
+  ...
+# Subtest: HTTP diagnostics distinguish 401, edge challenge, 403, 429, service and network failures with no raw values
+ok 14 - HTTP diagnostics distinguish 401, edge challenge, 403, 429, service and network failures with no raw values
+  ---
+  duration_ms: 2.138709
+  ...
+# Subtest: binding refusal is diagnosed separately after successful mainland Token validation
+ok 15 - binding refusal is diagnosed separately after successful mainland Token validation
+  ---
+  duration_ms: 0.420417
+  ...
+# Subtest: cloud MQTT traces the actual China broker and CONNACK authentication code
+ok 16 - cloud MQTT traces the actual China broker and CONNACK authentication code
+  ---
+  duration_ms: 0.454083
+  ...
+# Subtest: full/delta merges keep missing values, ignore malformed fields and preserve actual zero
+ok 17 - full/delta merges keep missing values, ignore malformed fields and preserve actual zero
+  ---
+  duration_ms: 0.692875
+  ...
+# Subtest: dual nozzle and chamber fallbacks track packed zero, switching and sparse updates
+ok 18 - dual nozzle and chamber fallbacks track packed zero, switching and sparse updates
+  ---
+  duration_ms: 0.22
+  ...
+# Subtest: session only subscribes to the serial report topic and publishes pushall at the audited cadence
+ok 19 - session only subscribes to the serial report topic and publishes pushall at the audited cadence
+  ---
+  duration_ms: 0.990167
+  ...
+# Subtest: ping responses preserve online link while print data ages into stale; a silent transport goes offline
+ok 20 - ping responses preserve online link while print data ages into stale; a silent transport goes offline
+  ---
+  duration_ms: 2.425208
+  ...
+# Subtest: pause, print failure, and finish transition yield a single completion alert
+ok 21 - pause, print failure, and finish transition yield a single completion alert
+  ---
+  duration_ms: 0.311292
+  ...
+# Subtest: short sessions keep staged backoff and a stable session resets the attempt counter
+ok 22 - short sessions keep staged backoff and a stable session resets the attempt counter
+  ---
+  duration_ms: 0.667959
+  ...
+# Subtest: connection test reuses the session and returns safe authentication or missing-data errors
+ok 23 - connection test reuses the session and returns safe authentication or missing-data errors
+  ---
+  duration_ms: 0.215792
+  ...
+# Subtest: registry shares one MQTT session across references, isolates serials and retires old transports
+ok 24 - registry shares one MQTT session across references, isolates serials and retires old transports
+  ---
+  duration_ms: 0.38725
+  ...
+# Subtest: 12 free-positioned Actions share one connection and redraw only changed visible keys
+ok 25 - 12 free-positioned Actions share one connection and redraw only changed visible keys
+  ---
+  duration_ms: 76.008416
+  ...
+# Subtest: uses the current Studio language across restarts and inspector opens without saving it
+ok 26 - uses the current Studio language across restarts and inspector opens without saving it
+  ---
+  duration_ms: 154.559292
+  ...
+# Subtest: config accepts an encrypted write-only code, persists independently and returns no secret
+ok 27 - config accepts an encrypted write-only code, persists independently and returns no secret
+  ---
+  duration_ms: 200.806708
+  ...
+# Subtest: all SVGs distinguish missing fields, zero, stale and offline and escape UTF-8 job names
+ok 28 - all SVGs distinguish missing fields, zero, stale and offline and escape UTF-8 job names
+  ---
+  duration_ms: 0.339292
+  ...
+# Subtest: diagnostic export contains only known events and timestamps
+ok 29 - diagnostic export contains only known events and timestamps
+  ---
+  duration_ms: 0.510541
+  ...
+# Subtest: real TLS/MQTT detects a silent printer within 30 s, reconnects without a key, and only sends pushall
+ok 30 - real TLS/MQTT detects a silent printer within 30 s, reconnects without a key, and only sends pushall
+  ---
+  duration_ms: 27670.893042
+  ...
+# Silent TCP with MQTT keepalive: offline in 15.5 s
+# MQTT telemetry recovered in 9.5 s
+# Subtest: real TLS login refusal produces a fixed error code and never sends a state request
+ok 31 - real TLS login refusal produces a fixed error code and never sends a state request
+  ---
+  duration_ms: 83.786375
+  ...
+# Subtest: cloud MQTT rejects an untrusted certificate and accepts an explicitly trusted local fixture
+ok 32 - cloud MQTT rejects an untrusted certificate and accepts an explicitly trusted local fixture
+  ---
+  duration_ms: 2044.611584
+  ...
+# Subtest: Node 20 HTTPS ignores proxy environment flags and keeps the header value out of debug output
+ok 33 - Node 20 HTTPS ignores proxy environment flags and keeps the header value out of debug output
+  ---
+  duration_ms: 179.459667
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30048.112625

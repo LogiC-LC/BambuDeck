@@ -1,0 +1,65 @@
+:root {
+  color-scheme: dark;
+  font: 13px/1.4 system-ui, "Microsoft YaHei", sans-serif;
+  color: #eaf1ed;
+  background: #1e1f22;
+}
+body { margin: 0; }
+form {
+  max-width: 560px;
+  display: grid;
+  gap: 9px;
+  padding: 12px 14px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: minmax(92px, 1fr) minmax(130px, 3fr);
+  gap: 8px 12px;
+  align-items: center;
+}
+#cloud-panel {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid #38443d;
+  border-bottom: 1px solid #38443d;
+  padding: 10px 0;
+}
+[hidden], #cloud-panel[hidden] { display: none; }
+.cloud-status {
+  grid-column: 1 / -1;
+  padding: 7px 10px;
+  border-left: 2px solid #58675e;
+  background: #242a26;
+  color: #c5d2ca;
+  overflow-wrap: anywhere;
+}
+.cloud-status[data-tone="ok"] { border-color: #62e78c; color: #80efa1; }
+.cloud-status[data-tone="error"] { border-color: #ff9c97; color: #ffada8; }
+input, select, button {
+  box-sizing: border-box;
+  min-height: 32px;
+  background: #282d2a;
+  border: 1px solid #4e5a53;
+  border-radius: 6px;
+  color: inherit;
+  font: inherit;
+  padding: 5px 8px;
+  min-width: 0;
+}
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid #62e78c; outline-offset: 2px; }
+.detail { grid-column: 2; color: #b6c2bb; margin-top: -4px; }
+.buttons { grid-column: 2; display: flex; gap: 8px; flex-wrap: wrap; }
+button { cursor: pointer; }
+button[type="submit"], button.primary { color: #102015; background: #62e78c; border-color: #62e78c; font-weight: 700; }
+button:disabled { opacity: .52; cursor: default; }
+output { grid-column: 1 / -1; min-height: 19px; color: #becac2; }
+output[data-tone="ok"] { color: #76ee9b; }
+output[data-tone="error"] { color: #ff9c97; }
+
+.token-guide-link {
+  grid-column: 2;
+  justify-self: start;
+  color: #80efa1;
+  text-underline-offset: 3px;
+}
+.token-guide-link:focus-visible { outline: 2px solid #62e78c; outline-offset: 3px; }

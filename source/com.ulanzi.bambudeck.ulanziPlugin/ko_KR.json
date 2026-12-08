@@ -1,0 +1,115 @@
+{
+  "Name": "Bambu Deck",
+  "Category": "Bambu Deck",
+  "Description": "Bambu Lab 프린터의 LAN 및 클라우드 모니터링",
+  "Actions": [
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.progress",
+      "Name": "인쇄 진행률",
+      "States": [
+        {
+          "Name": "인쇄 진행률"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.remaining",
+      "Name": "남은 인쇄 시간",
+      "States": [
+        {
+          "Name": "남은 인쇄 시간"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.eta",
+      "Name": "예상 완료 시각",
+      "States": [
+        {
+          "Name": "예상 완료 시각"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.nozzle",
+      "Name": "노즐 온도",
+      "States": [
+        {
+          "Name": "노즐 온도"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.bed",
+      "Name": "히트베드 온도",
+      "States": [
+        {
+          "Name": "히트베드 온도"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.chamber",
+      "Name": "챔버 온도",
+      "States": [
+        {
+          "Name": "챔버 온도"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.layers",
+      "Name": "인쇄 레이어",
+      "States": [
+        {
+          "Name": "인쇄 레이어"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.fan",
+      "Name": "부품 냉각 팬 속도",
+      "States": [
+        {
+          "Name": "부품 냉각 팬 속도"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.status",
+      "Name": "인쇄 상태",
+      "States": [
+        {
+          "Name": "인쇄 상태"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.online",
+      "Name": "프린터 온라인 상태",
+      "States": [
+        {
+          "Name": "프린터 온라인 상태"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.job",
+      "Name": "현재 인쇄 작업",
+      "States": [
+        {
+          "Name": "현재 인쇄 작업"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.reconnect",
+      "Name": "연결 상태 및 재연결",
+      "States": [
+        {
+          "Name": "연결 상태 및 재연결"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "Name": "Bambu Deck",
+  "Category": "Bambu Deck",
+  "Description": "LAN and cloud monitoring for Bambu Lab printers",
+  "Actions": [
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.progress",
+      "Name": "Print Progress",
+      "States": [
+        {
+          "Name": "Print Progress"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.remaining",
+      "Name": "Time Remaining",
+      "States": [
+        {
+          "Name": "Time Remaining"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.eta",
+      "Name": "Estimated Finish",
+      "States": [
+        {
+          "Name": "Estimated Finish"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.nozzle",
+      "Name": "Nozzle Temperature",
+      "States": [
+        {
+          "Name": "Nozzle Temperature"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.bed",
+      "Name": "Bed Temperature",
+      "States": [
+        {
+          "Name": "Bed Temperature"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.chamber",
+      "Name": "Chamber Temperature",
+      "States": [
+        {
+          "Name": "Chamber Temperature"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.layers",
+      "Name": "Print Layers",
+      "States": [
+        {
+          "Name": "Print Layers"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.fan",
+      "Name": "Part Fan Speed",
+      "States": [
+        {
+          "Name": "Part Fan Speed"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.status",
+      "Name": "Print Status",
+      "States": [
+        {
+          "Name": "Print Status"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.online",
+      "Name": "Printer Online",
+      "States": [
+        {
+          "Name": "Printer Online"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.job",
+      "Name": "Current Job",
+      "States": [
+        {
+          "Name": "Current Job"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.reconnect",
+      "Name": "Connection / Reconnect",
+      "States": [
+        {
+          "Name": "Connection / Reconnect"
+        }
+      ]
+    }
+  ]
+}
