@@ -110,6 +110,87 @@
           "Name": "Conexión y reconexión"
         }
       ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsOverview",
+      "Name": "Resumen AMS",
+      "States": [
+        {
+          "Name": "Resumen AMS"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsSlot",
+      "Name": "Ranura AMS",
+      "States": [
+        {
+          "Name": "Ranura AMS"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsCurrent",
+      "Name": "Filamento actual",
+      "States": [
+        {
+          "Name": "Filamento actual"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsEnvironment",
+      "Name": "Clima AMS",
+      "States": [
+        {
+          "Name": "Clima AMS"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsDrying",
+      "Name": "Secado AMS",
+      "States": [
+        {
+          "Name": "Secado AMS"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerPrev",
+      "Name": "Impresora anterior",
+      "States": [
+        {
+          "Name": "Impresora anterior"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerNext",
+      "Name": "Impresora siguiente",
+      "States": [
+        {
+          "Name": "Impresora siguiente"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerSelect",
+      "Name": "Elegir impresora",
+      "States": [
+        {
+          "Name": "Elegir impresora"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerCurrent",
+      "Name": "Impresora actual",
+      "States": [
+        {
+          "Name": "Impresora actual"
+        }
+      ]
     }
   ]
 }

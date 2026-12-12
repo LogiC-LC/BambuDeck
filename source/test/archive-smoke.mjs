@@ -12,11 +12,11 @@ import { until } from './helpers.mjs';
 
 const output = fileURLToPath(new URL('../../', import.meta.url));
 const folder = 'com.ulanzi.bambudeck.ulanziPlugin';
-const require = createRequire(join(output, 'source', folder, 'package.json'));
+const require = createRequire(fileURLToPath(new URL(`../${folder}/package.json`, import.meta.url)));
 const { unzipSync } = require('fflate');
 const { WebSocketServer } = require('ws');
 const { version } = require('./package.json');
-const release = version.endsWith('.0') ? version.slice(0, -2) : version;
+const release = version.replace(/^([0-9]+\.[0-9]+)\.0(?=-|$)/, '$1');
 const archive = readFileSync(join(output, `BambuDeck-R${release}-Windows-macOS.zip`));
 const checksumName = release === '1.0' ? 'SHA256SUMS.txt' : `SHA256SUMS-R${release}.txt`;
 const checksum = readFileSync(join(output, checksumName), 'utf8').split(' ')[0];
@@ -30,7 +30,7 @@ for (const [path, record] of Object.entries(lock.packages)) {
   else assert.equal(JSON.parse(Buffer.from(archived)).version, record.version);
 }
 const manifest = JSON.parse(Buffer.from(files[`${folder}/manifest.json`]));
-assert.equal(manifest.Actions.length, 12);
+assert.equal(manifest.Actions.length, 21);
 for (const action of manifest.Actions) {
   for (const path of [action.Icon, action.PropertyInspectorPath, action.States[0].Image]) {
     assert.ok(files[`${folder}/${path}`]);

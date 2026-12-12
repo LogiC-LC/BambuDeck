@@ -110,6 +110,87 @@
           "Name": "连接状态"
         }
       ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsOverview",
+      "Name": "AMS 耗材总览",
+      "States": [
+        {
+          "Name": "AMS 耗材总览"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsSlot",
+      "Name": "单个料槽状态",
+      "States": [
+        {
+          "Name": "单个料槽状态"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsCurrent",
+      "Name": "当前使用耗材",
+      "States": [
+        {
+          "Name": "当前使用耗材"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsEnvironment",
+      "Name": "AMS 温湿度",
+      "States": [
+        {
+          "Name": "AMS 温湿度"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsDrying",
+      "Name": "AMS 烘干状态",
+      "States": [
+        {
+          "Name": "AMS 烘干状态"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerPrev",
+      "Name": "上一台打印机",
+      "States": [
+        {
+          "Name": "上一台打印机"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerNext",
+      "Name": "下一台打印机",
+      "States": [
+        {
+          "Name": "下一台打印机"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerSelect",
+      "Name": "指定打印机",
+      "States": [
+        {
+          "Name": "指定打印机"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerCurrent",
+      "Name": "当前打印机",
+      "States": [
+        {
+          "Name": "当前打印机"
+        }
+      ]
     }
   ]
 }

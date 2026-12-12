@@ -13,7 +13,7 @@ if (!entry) throw new Error('Set BAMBUDECK_PLAYWRIGHT_ENTRY to the local Playwri
 const { chromium } = await import(pathToFileURL(entry).href);
 const inspector = fileURLToPath(new URL('../com.ulanzi.bambudeck.ulanziPlugin/property-inspector/', import.meta.url));
 const { version } = JSON.parse(await readFile(join(inspector, '..', 'package.json'), 'utf8'));
-const release = version.endsWith('.0') ? version.slice(0, -2) : version;
+const release = version.replace(/^([0-9]+\.[0-9]+)\.0(?=-|$)/, '$1');
 const out = fileURLToPath(new URL(`../../previews-R${release}/`, import.meta.url));
 const checkOnly = process.env.BAMBUDECK_PREVIEW_CHECK_ONLY === '1';
 const tokenGuidePreview = process.env.BAMBUDECK_TOKEN_GUIDE_PREVIEW;

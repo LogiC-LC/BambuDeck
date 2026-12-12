@@ -5,12 +5,13 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const output = fileURLToPath(new URL('../../', import.meta.url));
+const sourceRoot = fileURLToPath(new URL('../', import.meta.url));
 const folder = 'com.ulanzi.bambudeck.ulanziPlugin';
-const source = join(output, 'source', folder);
+const source = join(sourceRoot, folder);
 const require = createRequire(join(source, 'package.json'));
 const { zipSync } = require('fflate');
 const { version } = require('./package.json');
-const release = version.endsWith('.0') ? version.slice(0, -2) : version;
+const release = version.replace(/^([0-9]+\.[0-9]+)\.0(?=-|$)/, '$1');
 const archiveName = `BambuDeck-R${release}-Windows-macOS.zip`;
 const checksumName = release === '1.0' ? 'SHA256SUMS.txt' : `SHA256SUMS-R${release}.txt`;
 const { codes } = require('./assets/i18n/locales.js');

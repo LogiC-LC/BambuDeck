@@ -1,7 +1,9 @@
-Bambu Deck R1.0
+Bambu Deck R2.0
 
 MQTT protocol and field interpretation follow BambuHelper (MIT), commit
 b159675437c2843d1fd64f0dbe91b7a94ade4af6. See BambuHelper-MIT.txt.
+Additional AMS behavior follows the documented protocol facts in the project
+R0 audit. No AGPL reference source is included.
 
 property-inspector/sdk/ contains the Ulanzi official HTML SDK
 (plugin-common-html commit 79de0b0b087546e684afd23f97223f7a7bc392da).

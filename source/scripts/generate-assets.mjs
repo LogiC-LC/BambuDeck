@@ -2,10 +2,11 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const output = fileURLToPath(new URL('../../', import.meta.url));
-const plugin = join(output, 'source', 'com.ulanzi.bambudeck.ulanziPlugin');
+const sourceRoot = fileURLToPath(new URL('../', import.meta.url));
+const plugin = join(sourceRoot, 'com.ulanzi.bambudeck.ulanziPlugin');
 const uuid = 'com.ulanzi.ulanzistudio.bambudeck';
 const { version } = JSON.parse(readFileSync(join(plugin, 'package.json'), 'utf8'));
-const release = version.endsWith('.0') ? version.slice(0, -2) : version;
+const release = version.replace(/^([0-9]+\.[0-9]+)\.0(?=-|$)/, '$1');
 const previews = join(output, release === '1.0' ? 'previews' : `previews-R${release}`);
 const icons = join(plugin, 'assets', 'icons');
 mkdirSync(previews, { recursive: true });
@@ -13,7 +14,7 @@ mkdirSync(icons, { recursive: true });
 
 const codes = ['zh_CN', 'en', 'de_DE', 'es_ES', 'ja_JP', 'ko_KR', 'pt_PT'];
 const locales = Object.fromEntries(codes.map((code) => [
-  code, JSON.parse(readFileSync(join(output, 'source', 'i18n', `${code}.json`), 'utf8'))
+  code, JSON.parse(readFileSync(join(sourceRoot, 'i18n', `${code}.json`), 'utf8'))
 ]));
 const standard = locales.en;
 for (const [code, data] of Object.entries(locales)) {
@@ -24,7 +25,7 @@ for (const [code, data] of Object.entries(locales)) {
       throw new Error(`Incomplete ${section} localization for ${code}`);
     }
   }
-  if (data.catalogue.length !== 12) throw new Error(`Expected twelve action names for ${code}`);
+  if (data.catalogue.length !== 21) throw new Error(`Expected twenty-one action names for ${code}`);
 }
 const bundle = "// Generated from source/i18n by npm run assets.\n'use strict';\n" +
   `const bundledCopy = ${JSON.stringify(locales, null, 2)};\n` +
@@ -64,7 +65,21 @@ const now = new Date(2026, 11, 8, 19, 0).getTime();
 const sample = {
   link: 'online', freshness: 'live', progress: 68, minutes: 85, eta: now + 85 * 60_000,
   nozzle: 219.6, nozzleTarget: 220, bed: 59.6, bedTarget: 60, chamber: 36, layer: 142,
-  totalLayers: 210, fan: 80, phase: 'printing', job: '机械臂支架_测试件'
+  totalLayers: 210, fan: 80, phase: 'printing', job: '机械臂支架_测试件', printerName: '工作台 X1C',
+  ams: {
+    current: { kind: 'tray', unit: 0, tray: 0, source: 'feed' },
+    external: [{ tray: 254, type: 'TPU', status: 'unknown-remain', color: '#E7DA79', present: true, remain: null }],
+    units: [
+      { id: 0, temperature: 31, humidity: 22, drying: 47, zones: [], trays: [
+        { tray: 0, type: 'PLA Matte', status: 'loaded', color: '#66A0EA', present: true, stable: true, remain: 64 },
+        { tray: 1, type: 'PETG', status: 'unknown-remain', color: '#E38270', present: true, stable: true, remain: null },
+        { tray: 2, type: '', status: 'empty', color: null, present: false, stable: false, remain: null }
+      ] },
+      { id: 128, temperature: 35, level: 3, drying: 0, zones: [], trays: [
+        { tray: 0, type: 'ASA', status: 'loaded', color: '#C6D8D0', present: true, stable: true, remain: 16 }
+      ] }
+    ]
+  }
 };
 const samples = actions.map((id) => [id, renderKey(id, displayModel(id, sample, 'zh_CN', now))]);
 for (const [id, svg] of samples) writeFileSync(join(previews, `${id}.svg`), svg);
@@ -80,7 +95,7 @@ function overview(filename, title, subtitle, cards, columns) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" rx="22" fill="#101512"/><g font-family="system-ui,Segoe UI,PingFang SC,Microsoft YaHei,sans-serif"><text x="${margin}" y="53" fill="#f2f6f3" font-size="33" font-weight="750">${title}</text><text x="${margin}" y="83" fill="#afbeb5" font-size="16">${subtitle}</text></g>${tiles}</svg>`;
   writeFileSync(join(previews, filename), svg);
 }
-overview('overview.svg', `Bambu Deck R${release}`, '12 个按键 · 模拟打印数据', samples.map(([, svg]) => svg), 4);
+overview('overview.svg', `Bambu Deck R${release}`, '21 个按键 · 模拟打印数据', samples.map(([, svg]) => svg), 4);
 const states = [
   ['status', { ...sample, phase: 'paused' }], ['status', { ...sample, phase: 'finished' }],
   ['status', { ...sample, phase: 'fault' }], ['progress', { ...sample, progress: 0 }],

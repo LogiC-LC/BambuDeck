@@ -1,9 +1,19 @@
+import { AmsState } from './ams/state.js';
+
 const phases = new Map([
   ['IDLE', 'idle'], ['RUNNING', 'printing'], ['PAUSE', 'paused'],
   ['PREPARE', 'preparing'], ['FINISH', 'finished'], ['FAILED', 'fault'],
   ['UNKNOWN', 'unknown']
 ]);
 const dualPrefixes = new Set(['094', '239', '31B', '20P']);
+const auxiliaryStatusKeys = [
+  'wifi_signal', 'hms', 'lights_report', 'online', 'upgrade_state', 'ipcam', 'xcam',
+  'stg', 'stg_cur', 'home_flag', 'spd_lvl', 'spd_mag', 'mc_print_stage', 'mc_print_sub_stage',
+  'heatbreak_fan_speed', 'big_fan1_speed', 'big_fan2_speed', 'chamber_fan_speed',
+  'ams_status', 'ams_rfid_status', 'hw_switch_state', 'sdcard', 'force_upgrade',
+  'lifecycle', 'print_type', 'gcode_file', 'project_id', 'task_id', 'profile_id',
+  'plate_id', 'mc_print_error_code', 'nozzle_diameter', 'nozzle_type', 'aux_part_fan', 'ams'
+];
 const numericFields = [
   ['mc_percent', 'progress', 100, true],
   ['mc_remaining_time', 'minutes', 5999, true],
@@ -22,17 +32,32 @@ function number(value, max, integer) {
   return Number.isFinite(n) && n >= 0 && n <= max && (!integer || Number.isInteger(n)) ? n : null;
 }
 
+function hasAuxiliaryStatus(print) {
+  return auxiliaryStatusKeys.some((key) => Object.hasOwn(print, key) && print[key] !== undefined);
+}
+
 export class PrinterState {
   constructor(serial) {
     this.dual = dualPrefixes.has(serial.slice(0, 3));
     this.activeNozzle = 0;
     this.nozzles = [null, null];
     this.values = {};
+    this.ams = new AmsState();
+    this.lastStatusAt = null;
+    this.lastStatusWall = null;
+    this.lastChangeAt = null;
+    this.lastChangeWall = null;
+    this.statusCount = 0;
+    this.changeCount = 0;
+    this.lastMerge = { valid: false, changed: false };
   }
 
-  merge(frame, now) {
+  merge(frame, now, monoNow = now) {
     const print = frame?.print;
-    if (!print || typeof print !== 'object' || Array.isArray(print)) return false;
+    if (!print || typeof print !== 'object' || Array.isArray(print)) {
+      this.lastMerge = { valid: false, changed: false };
+      return false;
+    }
 
     const delta = {};
     for (const [field, key, max, integer] of numericFields) {
@@ -57,7 +82,21 @@ export class PrinterState {
     if (pwm !== null) delta.fan = Math.round((pwm & 0xff) * 100 / 255);
     else if (step !== null) delta.fan = Math.round(step * 100 / 15);
 
-    if (Object.keys(delta).length === 0) return false;
+    const checkAms = print.ams !== undefined || print.vir_slot !== undefined
+      || print.vt_tray !== undefined || print.extruder !== undefined;
+    const prevAms = checkAms ? JSON.stringify(this.ams.snapshot()) : null;
+    const amsTouched = this.ams.merge(print, print.command === 'push_status' && String(print.msg) === '0');
+    const amsChanged = amsTouched && JSON.stringify(this.ams.snapshot()) !== prevAms;
+
+    const nonStatusCommand = typeof print.command === 'string' && print.command !== 'push_status';
+    const hasDelta = Object.keys(delta).length > 0;
+    const validStatus = hasDelta || amsTouched || print.command === 'push_status'
+      || (!nonStatusCommand && hasAuxiliaryStatus(print));
+    if (!validStatus) {
+      this.lastMerge = { valid: false, changed: false };
+      return false;
+    }
+
     // Anchor ETA to a meaningful change so identical/delta reports don't move the deadline.
     if (delta.minutes !== undefined && (
       delta.minutes !== this.values.minutes ||
@@ -66,8 +105,41 @@ export class PrinterState {
     )) {
       delta.eta = now + delta.minutes * 60000;
     }
-    Object.assign(this.values, delta);
+
+    let valuesChanged = false;
+    for (const [key, value] of Object.entries(delta)) {
+      if (!Object.is(this.values[key], value)) {
+        valuesChanged = true;
+        break;
+      }
+    }
+    if (hasDelta) Object.assign(this.values, delta);
+
+    const changed = valuesChanged || amsChanged;
+    this.lastStatusAt = monoNow;
+    this.lastStatusWall = now;
+    this.statusCount += 1;
+    if (changed) {
+      this.lastChangeAt = monoNow;
+      this.lastChangeWall = now;
+      this.changeCount += 1;
+    }
+    this.lastMerge = { valid: true, changed };
     return true;
+  }
+
+  freshness(now, { readyAt = null, staleMs } = {}) {
+    const anchor = this.lastStatusAt ?? readyAt;
+    if (anchor === null) return 'waiting';
+    if (now - anchor >= staleMs) return 'stale';
+    return this.lastStatusAt === null ? 'waiting' : 'live';
+  }
+
+  staleDuration(now, { readyAt = null, staleMs } = {}) {
+    const anchor = this.lastStatusAt ?? readyAt;
+    if (anchor === null) return 0;
+    const elapsed = now - anchor;
+    return elapsed >= staleMs ? Math.max(0, Math.round(elapsed - staleMs)) : 0;
   }
 
   mergeNozzle(print, delta) {
@@ -103,6 +175,6 @@ export class PrinterState {
 
   snapshot() {
     const { phase, printError } = this.values;
-    return { ...this.values, phase: printError > 0 && phase !== 'finished' ? 'fault' : phase };
+    return { ...this.values, ams: this.ams.snapshot(), phase: printError > 0 && phase !== 'finished' ? 'fault' : phase };
   }
 }

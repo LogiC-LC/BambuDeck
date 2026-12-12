@@ -13,6 +13,18 @@ const method = field('cloud-method');
 const tokenGuide = field('token-guide');
 const devices = field('cloud-printer');
 const result = field('result');
+const lanDevices = field('lan-device');
+const lanActive = field('lan-active');
+const monitorCloud = field('cloud-monitor');
+const controls = field('action-settings');
+let local = [];
+let action = '';
+let ams = { units: [], external: [] };
+let monitoredDevices = [];
+let optionSignature = '';
+let deliverySignature = '';
+let amsSignature = '';
+let statusTimer;
 let cloud = { status: 'cloudSignedOut', printers: [] };
 let publicKey;
 let busy = true;
@@ -46,6 +58,9 @@ function translate() {
   field('cloud-code-label').textContent = t(cloud.challenge === 'totp' ? 'cloudTotp' : 'emailMethod');
   field('challenge-hint').textContent = t(cloud.challenge === 'totp' ? 'cloudTotpNeeded' : 'cloudEmailNeeded');
   if (devices.options.length) devices.options[0].textContent = t('cloudChoose');
+  if (lanDevices.options.length) lanDevices.options[0].textContent = t('newPrinter');
+  if (lanActive.options.length) lanActive.options[0].textContent = t('automatic');
+  for (const id of ['ams-unit', 'ams-tray', 'ams-zone']) field(id).placeholder = t('automatic');
   const seconds = Math.ceil((retryUntil - Date.now()) / 1000);
   const reason = [t(resultDetail?.stage), resultDetail?.status ? `HTTP ${resultDetail.status}` : '',
     resultDetail?.net].filter(Boolean).join(' · ');
@@ -89,13 +104,26 @@ function updateControls() {
   pair('cloud-token', method.value !== 'token');
   tokenGuide.hidden = !cloudMode || pick || challenge || method.value !== 'token';
   for (const control of form.querySelectorAll('input,select,button')) control.disabled = lock;
-  for (const control of field('lan-panel').querySelectorAll('input')) control.disabled = lock || cloudMode;
+  for (const control of field('lan-panel').querySelectorAll('input,select,button')) control.disabled = lock || cloudMode;
+  field('lan-remove').disabled = lock || cloudMode || !lanDevices.value;
   for (const control of field('cloud-panel').querySelectorAll('input,select,button')) {
     control.disabled = lock || !cloudMode || Boolean(control.closest('[hidden]'));
   }
   region.disabled = lock || !cloudMode || challenge || pick;
   field('save').disabled = lock || (cloudMode && (!pick || !devices.value));
   field('test').disabled = lock;
+  const nav = ['printerPrev', 'printerNext', 'printerCurrent'].includes(action);
+  const target = action === 'printerSelect';
+  const slot = action === 'amsSlot';
+  const environment = ['amsEnvironment', 'amsDrying'].includes(action);
+  controls.hidden = !action || nav;
+  for (const control of controls.querySelectorAll('input,select,button')) control.disabled = lock;
+  pair('action-printer', target);
+  pair('action-target', !target);
+  pair('ams-source', !slot);
+  pair('ams-unit', !environment && (!slot || field('ams-source').value === 'external'));
+  pair('ams-tray', !slot);
+  pair('ams-zone', !environment);
 }
 
 function setBusy(value) {
@@ -121,10 +149,99 @@ function setCloud(model, refreshRegion = false) {
     options.push(new Option(caption, device.serial));
   }
   devices.replaceChildren(...options);
+  const monitored = new Set(cloud.monitored ?? []);
+  monitorCloud.replaceChildren(...(cloud.printers || []).map((device) => {
+    const label = document.createElement('label');
+    label.className = 'check';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = device.serial;
+    input.checked = monitored.has(device.serial);
+    label.append(input, document.createTextNode(device.name || device.serial));
+    return label;
+  }));
   selected = cloud.selected || '';
   if (selected && options.some(({ value }) => value === selected)) devices.value = selected;
   else if (options.length === 2) devices.selectedIndex = 1;
   translate();
+}
+
+function showLan(id) {
+  lanDevices.value = id ?? '';
+  const printer = local.find((item) => item.id === id);
+  field('name').value = printer?.name || '';
+  field('ip').value = printer?.ip || '';
+  field('serial').value = printer?.serial || '';
+  field('lan-enabled').checked = printer?.enabled !== false;
+  savedCode = Boolean(printer?.hasCode);
+  codeField.value = '';
+  translate();
+  updateControls();
+}
+
+function setLan(printers, activeId, editingId) {
+  local = printers ?? [];
+  lanDevices.replaceChildren(new Option(t('newPrinter'), ''), ...local.map((p) => new Option(p.name || p.serial, p.id)));
+  lanActive.replaceChildren(new Option(t('automatic'), ''),
+    ...local.filter((p) => p.enabled !== false).map((p) => new Option(p.name || p.serial, p.id)));
+  lanActive.value = activeId || '';
+  showLan(editingId || activeId || local[0]?.id);
+}
+
+function selectable(id, current, fallback) {
+  const select = field(id);
+  const entries = monitoredDevices.filter((device) => device.enabled !== false);
+  const options = [new Option(fallback, ''), ...entries.map((device) => new Option(device.name || device.serial, device.id))];
+  if (current && !entries.some((device) => device.id === current)) options.push(new Option(current, current));
+  select.replaceChildren(...options);
+  select.value = current || '';
+}
+
+function amsSuggestions() {
+  const unit = field('ams-unit').value === '' ? ams.units[0] : ams.units.find(({ id }) => id === field('ams-unit').valueAsNumber);
+  const choices = {
+    'known-units': ams.units.map(({ id }) => id),
+    'known-trays': field('ams-source').value === 'external' ? ams.external : unit?.trays ?? [],
+    'known-zones': unit?.zones ?? []
+  };
+  for (const [id, values] of Object.entries(choices)) field(id).replaceChildren(...values.map((value) => new Option(String(value))));
+}
+
+function deviceView(message) {
+  action = message.action || action;
+  monitoredDevices = message.devices || [];
+  const delivery = monitoredDevices.map(({ name, serial, subscription, delivery, link, reasonCode }) => {
+    if (!subscription) return '';
+    const status = delivery === 'live' ? t('freshLive') : t(delivery) || t(link);
+    const code = reasonCode !== null ? ` (${reasonCode})` : '';
+    return [name || serial, t(subscription) + code, status].filter(Boolean).join(' · ');
+  }).filter(Boolean);
+  const newDelivery = JSON.stringify(delivery);
+  if (newDelivery !== deliverySignature) {
+    field('cloud-delivery').replaceChildren(...delivery.map((value) => {
+      const item = document.createElement('li');
+      item.textContent = value;
+      return item;
+    }));
+    deliverySignature = newDelivery;
+  }
+  const newOptions = JSON.stringify([language, monitoredDevices.map(({ id, name, enabled }) => [id, name, enabled])]);
+  const { options } = message;
+  if (options || newOptions !== optionSignature) {
+    selectable('action-printer', options ? options.printerId : field('action-printer').value, t('followActive'));
+    selectable('action-target', options ? options.targetId : field('action-target').value, t('cloudChoose'));
+    optionSignature = newOptions;
+  }
+  if (options) {
+    field('ams-source').value = options.external ? 'external' : 'ams';
+    for (const key of ['unit', 'tray', 'zone']) field(`ams-${key}`).value = options[key] ?? '';
+  }
+  if (message.ams) ams = message.ams;
+  const newAms = JSON.stringify(ams);
+  if (options || newAms !== amsSignature) {
+    amsSuggestions();
+    amsSignature = newAms;
+  }
 }
 
 const b64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
@@ -178,7 +295,7 @@ async function sendCloud(type, params = {}, secret) {
 
 let dirty = false;
 form.addEventListener('input', ({ target }) => {
-  if ([mode, field('refresh'), devices].includes(target) || field('lan-panel').contains(target)) dirty = true;
+  if ([mode, field('refresh'), devices].includes(target) || field('lan-panel').contains(target) || monitorCloud.contains(target)) dirty = true;
   if (target === region) method.value = region.value === 'cn' ? 'token' : 'email';
   if (target === mode || target === method || target === devices || target === region) updateControls();
   if ([mode, method, region].includes(target)) feedback('');
@@ -193,13 +310,15 @@ form.addEventListener('submit', async (event) => {
   const common = { refreshMs: field('refresh').valueAsNumber };
   if (isCloud()) {
     if (!devices.value || !isSignedIn() || forceLogin) return feedback('cloudPrinterMissing', 'error');
-    await sendCloud('cloud.select', { ...common, serial: devices.value });
+    await sendCloud('cloud.select', { ...common, serial: devices.value,
+      monitored: [...monitorCloud.querySelectorAll('input:checked')].map(({ value }) => value) });
     return;
   }
   setBusy(true);
   feedback('saving');
   const payload = {
-    type: 'save', printer: { name: field('name').value, ip: field('ip').value, serial: field('serial').value },
+    type: 'save', activeId: lanActive.value, printer: { id: lanDevices.value, name: field('name').value,
+      ip: field('ip').value, serial: field('serial').value, enabled: field('lan-enabled').checked },
     ...common
   };
   if (codeField.value) {
@@ -216,6 +335,40 @@ form.addEventListener('submit', async (event) => {
   if (available) $UD.sendToPlugin(payload);
 });
 
+lanDevices.addEventListener('change', () => {
+  showLan(lanDevices.value);
+  dirty = false;
+});
+field('lan-new').addEventListener('click', () => {
+  showLan('');
+  field('name').focus();
+});
+field('lan-remove').addEventListener('click', () => {
+  if (!lanDevices.value) return;
+  setBusy(true);
+  $UD.sendToPlugin({ type: 'lan.remove', id: lanDevices.value });
+});
+field('ams-unit').addEventListener('input', amsSuggestions);
+field('ams-source').addEventListener('change', () => {
+  amsSuggestions();
+  updateControls();
+});
+field('action-save').addEventListener('click', () => {
+  for (const id of ['ams-unit', 'ams-tray', 'ams-zone']) {
+    const control = field(id);
+    if (!control.hidden && !control.reportValidity()) return;
+  }
+  const options = {
+    printerId: field('action-printer').value, targetId: field('action-target').value,
+    external: field('ams-source').value === 'external'
+  };
+  for (const key of ['unit', 'tray', 'zone']) {
+    const value = field(`ams-${key}`).valueAsNumber;
+    options[key] = Number.isSafeInteger(value) ? value : null;
+  }
+  setBusy(true);
+  $UD.sendToPlugin({ type: 'action.save', options });
+});
 tokenGuide.addEventListener('click', (event) => {
   if ($UD.mode === 'simulate' || $UD.websocket?.readyState !== WebSocket.OPEN) return;
   event.preventDefault();
@@ -285,9 +438,19 @@ field('test').addEventListener('click', () => {
   $UD.sendToPlugin({ type: 'test', mode: mode.value });
 });
 
-$UD.onConnected(() => $UD.sendToPlugin({ type: 'load', studioLanguage }));
+$UD.onConnected(() => {
+  $UD.sendToPlugin({ type: 'load', studioLanguage });
+  clearInterval(statusTimer);
+  statusTimer = setInterval(() => {
+    if (available && !busy && !document.hidden) $UD.sendToPlugin({ type: 'devices.status' });
+  }, 2500);
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && available && !busy) $UD.sendToPlugin({ type: 'devices.status' });
+});
 $UD.on('close', () => {
   available = false;
+  clearInterval(statusTimer);
   for (const id of ['code', 'cloud-password', 'cloud-token', 'cloud-code']) field(id).value = '';
   setBusy(false);
   feedback('disconnected', 'error');
@@ -295,20 +458,16 @@ $UD.on('close', () => {
 $UD.onSendToPropertyInspector(({ payload, param }) => {
   const message = payload ?? param;
   if (message?.type === 'settings') {
-    const printer = message.printer || {};
-    field('name').value = printer.name || '';
-    field('ip').value = printer.ip || '';
-    field('serial').value = printer.serial || '';
     field('refresh').value = message.refreshMs;
     language = studioLanguage ?? locale.normalize(message.language, language);
     mode.value = message.mode || 'lan';
     savedMode = mode.value;
     publicKey = message.publicKey || publicKey;
     available = true;
-    savedCode = Boolean(printer.hasCode);
-    codeField.value = '';
     dirty = false;
+    setLan(message.printers, message.lanActiveId, message.editingId);
     setCloud(message.cloud, true);
+    deviceView(message);
     setBusy(false);
     if (message.loadError) feedback('loadFailed', 'error');
     else feedback(message.result || '', message.result ? 'ok' : '');
@@ -322,8 +481,21 @@ $UD.onSendToPropertyInspector(({ payload, param }) => {
     }
     if (message.result === 'cloudCsrf') method.value = region.value === 'cn' ? 'token' : 'email';
     setCloud(message.cloud, success && !forceLogin);
+    deviceView(message);
     setBusy(false);
     feedback(cloud.challenge && success ? '' : message.result, success ? 'ok' : 'error', message.retryMs, message.detail);
+  } else if (message?.type === 'devices' || message?.type === 'actionSaved') {
+    if (message.type === 'devices' && !dirty) {
+      if (message.cloud && JSON.stringify(message.cloud) !== JSON.stringify(cloud)) setCloud(message.cloud);
+      if (savedMode === 'lan' && message.activeId && [...lanActive.options].some(({ value }) => value === message.activeId)) {
+        lanActive.value = message.activeId;
+      }
+    }
+    deviceView(message);
+    if (message.type === 'actionSaved') {
+      setBusy(false);
+      feedback('actionSaved', 'ok');
+    }
   } else if (message?.type === 'result') {
     setBusy(false);
     if (message.result === 'cloudReauth' || message.result === 'cloudMqttAuth') {

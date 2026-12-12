@@ -11,7 +11,7 @@ import { LanPrinterSession as PrinterSession } from '../com.ulanzi.bambudeck.ula
 import { Registry } from '../com.ulanzi.bambudeck.ulanziPlugin/plugin/registry.js';
 import { Controller } from '../com.ulanzi.bambudeck.ulanziPlugin/plugin/controller.js';
 import { ConfigStore, inspectorKey, normalizePrinter } from '../com.ulanzi.bambudeck.ulanziPlugin/plugin/config.js';
-import { actions, displayModel, renderKey } from '../com.ulanzi.bambudeck.ulanziPlugin/plugin/render.js';
+import { actions, legacyActions, displayModel, renderKey } from '../com.ulanzi.bambudeck.ulanziPlugin/plugin/render.js';
 import { uuid } from '../com.ulanzi.bambudeck.ulanziPlugin/plugin/host.js';
 import { diagnostics } from '../com.ulanzi.bambudeck.ulanziPlugin/plugin/diagnostics.js';
 import { fakeMqtt, flush, frame, printer } from './helpers.mjs';
@@ -249,7 +249,7 @@ test('12 free-positioned Actions share one connection and redraw only changed vi
   const store = { settings: { printers: [printer()], refreshMs: 1000 } };
   const controller = new Controller(host, { store, sessionFactory: (config) => new PrinterSession(config, mock) });
   t.after(() => controller.stop());
-  const contexts = actions.map((id, index) => ({ uuid: `${uuid}.${id}`, key: `6_${index}`, actionid: `a${index}` }));
+  const contexts = legacyActions.map((id, index) => ({ uuid: `${uuid}.${id}`, key: `6_${index}`, actionid: `a${index}` }));
   for (const key of contexts) host.emit('message', { cmd: 'add', ...key });
   assert.equal(mock.clients.length, 1);
   const [client] = mock.clients;

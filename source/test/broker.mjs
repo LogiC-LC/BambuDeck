@@ -10,7 +10,7 @@ import { frame, syntheticCode } from './helpers.mjs';
 const require = createRequire(new URL('../com.ulanzi.bambudeck.ulanziPlugin/package.json', import.meta.url));
 const mqttPacket = require('mqtt-packet');
 
-export async function broker({ port = 0, serial = 'SIMULATOR001', accessCode = syntheticCode(), username = 'bblp' } = {}) {
+export async function broker({ port = 0, serial = 'SIMULATOR001', accessCode = syntheticCode(), username = 'bblp', serials = [serial], maxTopics = Infinity } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'bambu-mqtt-test-'));
   const cert = join(dir, 'cert.pem');
   const key = join(dir, 'key.pem');
@@ -20,13 +20,15 @@ export async function broker({ port = 0, serial = 'SIMULATOR001', accessCode = s
   const requests = [];
   const metrics = { accepted: 0, peak: 0, pings: 0, protocolOk: true };
   let silent = false;
-  const topic = `device/${serial}/report`;
+  let ignorePushall = false;
+  const report = (id) => `device/${id}/report`;
+  const allowed = new Set(serials.map(report));
   try {
     execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
       '-subj', '/CN=Bambu-Deck-Simulator', '-keyout', key, '-out', cert], { stdio: 'ignore' });
     certificate = readFileSync(cert);
     server = createServer({ key: readFileSync(key), cert: certificate }, (socket) => {
-      const peer = { subscribed: false };
+      const peer = new Set();
       const parser = mqttPacket.parser({ protocolVersion: 4 });
       const reply = (packet) => {
         if (!socket.destroyed) socket.write(mqttPacket.generate(packet, { protocolVersion: 4 }));
@@ -47,22 +49,29 @@ export async function broker({ port = 0, serial = 'SIMULATOR001', accessCode = s
           metrics.peak = Math.max(metrics.peak, peers.size);
           reply({ cmd: 'connack', returnCode: 0 });
         } else if (packet.cmd === 'subscribe') {
-          const valid = packet.subscriptions.length === 1 && packet.subscriptions[0].topic === topic
-            && packet.subscriptions[0].qos === 0;
-          metrics.protocolOk &&= valid;
-          peer.subscribed = valid;
-          reply({ cmd: 'suback', messageId: packet.messageId, granted: [valid ? 0 : 128] });
+          const granted = packet.subscriptions.map(({ topic, qos }) => {
+            const valid = allowed.has(topic) && qos === 0;
+            metrics.protocolOk &&= valid;
+            if (!valid || (peer.size >= maxTopics && !peer.has(topic))) return 128;
+            peer.add(topic);
+            return 0;
+          });
+          reply({ cmd: 'suback', messageId: packet.messageId, granted });
+        } else if (packet.cmd === 'unsubscribe') {
+          for (const topic of packet.unsubscriptions) peer.delete(topic);
+          reply({ cmd: 'unsuback', messageId: packet.messageId });
         } else if (packet.cmd === 'pingreq') {
           metrics.pings += 1;
           if (!silent) reply({ cmd: 'pingresp' });
         } else if (packet.cmd === 'publish') {
           const payload = JSON.parse(packet.payload.toString());
           requests.push(payload);
-          metrics.protocolOk &&= packet.topic === `device/${serial}/request` && packet.qos === 0
+          const topic = packet.topic.replace(/\/request$/, '/report');
+          metrics.protocolOk &&= allowed.has(topic) && packet.qos === 0
             && packet.retain === false && Object.keys(payload).length === 1
             && payload.pushing?.command === 'pushall' && payload.pushing?.version === 1
             && payload.pushing?.push_target === 1;
-          if (!silent && peer.subscribed) reply({ cmd: 'publish', qos: 0, topic, payload: JSON.stringify(frame) });
+          if (!silent && !ignorePushall && peer.has(topic)) reply({ cmd: 'publish', qos: 0, topic, payload: JSON.stringify(frame) });
         } else if (packet.cmd === 'disconnect') {
           socket.end();
         } else {
@@ -79,9 +88,11 @@ export async function broker({ port = 0, serial = 'SIMULATOR001', accessCode = s
     port: server.address().port, accessCode, serial, certificate, metrics, requests,
     live: () => peers.size,
     mute(value) { silent = value; },
-    emit(message) {
-      for (const [socket, { subscribed }] of peers) {
-        if (subscribed && !socket.destroyed) socket.write(mqttPacket.generate({ cmd: 'publish',
+    dropPushall(value) { ignorePushall = value; },
+    emit(message, id = serial) {
+      const topic = report(id);
+      for (const [socket, subscriptions] of peers) {
+        if (subscriptions.has(topic) && !socket.destroyed) socket.write(mqttPacket.generate({ cmd: 'publish',
           qos: 0, topic, payload: typeof message === 'string' ? message : JSON.stringify(message) }));
       }
     },

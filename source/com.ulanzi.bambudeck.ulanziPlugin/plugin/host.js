@@ -8,12 +8,37 @@ export const uuid = 'com.ulanzi.ulanzistudio.bambudeck';
 export class Host extends EventEmitter {
   constructor(address, port) {
     super();
+    this.state = 'connecting';
+    this.connectedAt = null;
+    this.lastMessageAt = null;
+    this.lastSendAt = null;
     const hostname = address.includes(':') && !address.startsWith('[') ? `[${address}]` : address;
     this.socket = new WebSocket(`ws://${hostname}:${port}`, { maxPayload: 512 * 1024 });
-    this.socket.on('open', () => this.send({ cmd: 'connected', code: 0 }));
-    this.socket.on('error', () => {});
-    this.socket.on('close', () => this.emit('disconnect'));
+    this.socket.on('open', () => {
+      this.state = 'open';
+      this.connectedAt = Date.now();
+      this.send({ cmd: 'connected', code: 0 });
+      this.emit('connect');
+    });
+    this.socket.on('error', (error) => {
+      this.emit('socketError', { code: error?.code });
+    });
+    this.socket.on('close', () => {
+      this.state = 'closed';
+      this.emit('disconnect');
+    });
     this.socket.on('message', (bytes) => this.receive(bytes));
+  }
+
+  status() {
+    const ready = this.socket?.readyState;
+    const state = ready === WebSocket.OPEN ? 'open' : ready === WebSocket.CONNECTING ? 'connecting' : 'closed';
+    return {
+      state,
+      connectedAt: this.connectedAt,
+      lastMessageAt: this.lastMessageAt,
+      lastSendAt: this.lastSendAt
+    };
   }
 
   receive(bytes) {
@@ -23,6 +48,7 @@ export class Host extends EventEmitter {
     } catch {
       return;
     }
+    this.lastMessageAt = Date.now();
     if (!data || typeof data.cmd !== 'string' || (data.code !== undefined && data.cmdType !== 'REQUEST')) return;
     const { cmd, uuid: action, key, actionid, requestId } = data;
     // Acknowledge routing metadata only. The host retains the request payload.
@@ -32,8 +58,13 @@ export class Host extends EventEmitter {
 
   send(data) {
     if (this.socket.readyState !== WebSocket.OPEN) return false;
-    this.socket.send(JSON.stringify({ uuid, ...data }));
-    return true;
+    try {
+      this.socket.send(JSON.stringify({ uuid, ...data }));
+      this.lastSendAt = Date.now();
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   setBaseDataIcon(context, data) {
@@ -51,6 +82,7 @@ export class Host extends EventEmitter {
   }
 
   close() {
+    this.state = 'closed';
     this.socket.terminate();
   }
 }

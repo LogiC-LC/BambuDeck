@@ -1,6 +1,6 @@
 {
   "name": "bambudeck",
-  "version": "1.2.1",
+  "version": "2.0.0-beta.3",
   "private": true,
   "type": "module",
   "engines": {
@@ -12,7 +12,7 @@
   },
   "scripts": {
     "start": "node plugin/app.js",
-    "test": "node --test ../test/core.test.mjs ../test/wire.test.mjs ../test/cloud.test.mjs",
+    "test": "node --test ../test/core.test.mjs ../test/wire.test.mjs ../test/cloud.test.mjs ../test/r2.test.mjs ../test/stale-recovery.test.mjs ../test/ams-ui.test.mjs",
     "assets": "node ../scripts/generate-assets.mjs",
     "package": "node ../scripts/package.mjs"
   },

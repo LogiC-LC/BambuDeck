@@ -23,6 +23,15 @@
       </select>
     </div>
     <section id="lan-panel" class="fields">
+      <label for="lan-device" data-string="lanDevices">局域网打印机</label>
+      <select id="lan-device"></select>
+      <div class="buttons">
+        <button id="lan-new" type="button" data-string="newPrinter">添加打印机</button>
+        <button id="lan-remove" type="button" data-string="removePrinter">删除打印机</button>
+      </div>
+      <label for="lan-active" data-string="lanActive">当前局域网打印机</label>
+      <select id="lan-active"></select>
+      <label class="check"><input id="lan-enabled" type="checkbox" checked><span data-string="monitorPrinter">监控此打印机</span></label>
       <label for="name" data-string="name">打印机名称</label>
       <input id="name" type="text" maxlength="48" spellcheck="false">
       <label for="ip" data-string="ip">IP 地址</label>
@@ -74,6 +83,10 @@
       <div class="fields" id="cloud-device-fields" hidden>
         <label for="cloud-printer" data-string="cloudPrinter">绑定的打印机</label>
         <select id="cloud-printer"></select>
+        <small class="detail" data-string="monitorCloud">勾选需要监控的云打印机</small>
+        <div id="cloud-monitor" class="device-list"></div>
+        <small class="detail" data-string="delivery">云端订阅与收报</small>
+        <ul id="cloud-delivery" class="device-list"></ul>
         <div class="buttons">
           <button id="cloud-list" type="button" data-string="cloudList">刷新列表</button>
           <button id="cloud-replace" type="button" data-string="cloudReplace">更换账号</button>
@@ -95,7 +108,30 @@
         <button id="test" type="button" disabled data-string="test">测试连接</button>
       </div>
     </div>
-    <output id="result" role="status" aria-live="polite">正在读取设置…</output>
   </form>
+  <section id="action-settings" class="fields" hidden>
+      <label for="action-printer" data-string="fixedPrinter">这个按键的打印机</label>
+      <select id="action-printer"></select>
+      <label for="action-target" data-string="targetPrinter">按下时切换到</label>
+      <select id="action-target"></select>
+      <label for="ams-source" data-string="amsSource">耗材来源</label>
+      <select id="ams-source">
+        <option value="ams" data-string="internalTray">AMS 料槽</option>
+        <option value="external" data-string="externalTray">外置料架</option>
+      </select>
+      <label for="ams-unit" data-string="amsUnit">AMS 单元 ID</label>
+      <input id="ams-unit" type="number" min="0" step="1" list="known-units">
+      <datalist id="known-units"></datalist>
+      <label for="ams-tray" data-string="amsTray">料槽 ID</label>
+      <input id="ams-tray" type="number" min="0" step="1" list="known-trays">
+      <datalist id="known-trays"></datalist>
+      <label for="ams-zone" data-string="amsZone">分区 ID</label>
+      <input id="ams-zone" type="number" min="0" step="1" list="known-zones">
+      <datalist id="known-zones"></datalist>
+      <div class="buttons">
+        <button id="action-save" type="button" data-string="saveAction">保存按键设置</button>
+      </div>
+  </section>
+  <output id="result" role="status" aria-live="polite">正在读取设置…</output>
 </body>
 </html>

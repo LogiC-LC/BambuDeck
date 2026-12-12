@@ -110,6 +110,87 @@
           "Name": "Verbindungsstatus und Neuverbinden"
         }
       ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsOverview",
+      "Name": "AMS-Übersicht",
+      "States": [
+        {
+          "Name": "AMS-Übersicht"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsSlot",
+      "Name": "AMS-Steckplatz",
+      "States": [
+        {
+          "Name": "AMS-Steckplatz"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsCurrent",
+      "Name": "Aktuelles Filament",
+      "States": [
+        {
+          "Name": "Aktuelles Filament"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsEnvironment",
+      "Name": "AMS-Klima",
+      "States": [
+        {
+          "Name": "AMS-Klima"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsDrying",
+      "Name": "AMS-Trocknung",
+      "States": [
+        {
+          "Name": "AMS-Trocknung"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerPrev",
+      "Name": "Voriger Drucker",
+      "States": [
+        {
+          "Name": "Voriger Drucker"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerNext",
+      "Name": "Nächster Drucker",
+      "States": [
+        {
+          "Name": "Nächster Drucker"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerSelect",
+      "Name": "Drucker wählen",
+      "States": [
+        {
+          "Name": "Drucker wählen"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerCurrent",
+      "Name": "Aktueller Drucker",
+      "States": [
+        {
+          "Name": "Aktueller Drucker"
+        }
+      ]
     }
   ]
 }

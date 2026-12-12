@@ -110,6 +110,87 @@
           "Name": "연결 상태 및 재연결"
         }
       ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsOverview",
+      "Name": "AMS 개요",
+      "States": [
+        {
+          "Name": "AMS 개요"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsSlot",
+      "Name": "AMS 슬롯",
+      "States": [
+        {
+          "Name": "AMS 슬롯"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsCurrent",
+      "Name": "현재 필라멘트",
+      "States": [
+        {
+          "Name": "현재 필라멘트"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsEnvironment",
+      "Name": "AMS 온습도",
+      "States": [
+        {
+          "Name": "AMS 온습도"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsDrying",
+      "Name": "AMS 건조",
+      "States": [
+        {
+          "Name": "AMS 건조"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerPrev",
+      "Name": "이전 프린터",
+      "States": [
+        {
+          "Name": "이전 프린터"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerNext",
+      "Name": "다음 프린터",
+      "States": [
+        {
+          "Name": "다음 프린터"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerSelect",
+      "Name": "프린터 선택",
+      "States": [
+        {
+          "Name": "프린터 선택"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerCurrent",
+      "Name": "현재 프린터",
+      "States": [
+        {
+          "Name": "현재 프린터"
+        }
+      ]
     }
   ]
 }

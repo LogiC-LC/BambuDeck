@@ -36,7 +36,7 @@ export class CloudAccount {
   }
 
   get settings() {
-    return this.store.settings.cloud ?? { key: null, region: 'international', printer: null };
+    return this.store.settings.cloud ?? { key: null, region: 'international', printers: [], monitored: [], activeSerial: null };
   }
 
   initialize() {
@@ -52,7 +52,8 @@ export class CloudAccount {
         if (record?.id === this.settings.key && record.region === this.settings.region) {
           this.record = record;
           this.status = 'cloudSignedIn';
-          if (this.settings.printer) this.printers = [this.settings.printer];
+          this.printers = this.settings.printers ?? [];
+          this.discover();
         } else this.status = 'cloudReauth';
       } catch {
         this.status = 'cloudVault';
@@ -68,19 +69,50 @@ export class CloudAccount {
   }
 
   view(owner) {
-    const pending = this.challenge?.owner === owner && this.challenge.until > this.now() ? this.challenge : null;
+    const pending = this.challenge && this.challenge.owner === owner && this.challenge.until > this.now() ? this.challenge : null;
     return {
       region: pending?.region || this.record?.region || this.settings.region,
       status: this.currentStatus(), challenge: pending?.kind ?? null, hasAuthorization: Boolean(this.settings.key),
-      printers: this.printers, selected: this.record ? this.settings.printer?.serial ?? '' : ''
+      printers: this.printers, monitored: this.settings.monitored ?? [],
+      selected: this.record ? this.settings.activeSerial ?? '' : ''
     };
   }
 
   printer() {
-    const stored = this.settings;
-    if (!stored.printer || !this.record || this.currentStatus() !== 'cloudSignedIn') return null;
+    return this.connections().find(({ serial }) => serial === this.settings.activeSerial) ?? null;
+  }
+
+  connections() {
+    if (!this.record || this.currentStatus() !== 'cloudSignedIn') return [];
     const { region, token, username, expires } = this.record;
-    return { ...stored.printer, id: 'cloud', mode: 'cloud', region, token, username, expires };
+    const monitored = new Set(this.settings.monitored);
+    return (this.settings.printers ?? []).filter(({ serial }) => monitored.has(serial))
+      .map((printer) => ({ ...printer, id: `cloud-${printer.serial}`, mode: 'cloud', region, token, username, expires }));
+  }
+
+  discover() {
+    const record = this.record;
+    if (typeof this.api.devices !== 'function' || this.currentStatus() !== 'cloudSignedIn') return;
+    const aborter = new AbortController();
+    this.discoveryAborter = aborter;
+    this.discovery = this.updateDevices(record, aborter.signal).catch((error) => {
+      if (this.closed || this.record !== record || aborter.signal.aborted) return;
+      if (error?.code === 'cloudReauth') this.invalidate();
+    }).finally(() => {
+      if (this.discoveryAborter === aborter) {
+        this.discovery = null;
+        this.discoveryAborter = null;
+      }
+    });
+  }
+
+  async updateDevices(record, signal) {
+    const printers = await this.api.devices(record.region, record.token, signal);
+    if (this.closed || this.record !== record || signal.aborted) return;
+    this.persist({ ...this.settings, printers });
+    this.printers = this.settings.printers;
+    this.lastList = this.now();
+    this.change();
   }
 
   invalidate(result = 'cloudReauth') {
@@ -199,19 +231,21 @@ export class CloudAccount {
     const { printers, ...record } = await this.api.authorize(region, token, signal);
     const previous = this.record;
     const sameAccount = previous?.username === record.username && previous.region === region;
-    const selected = sameAccount && printers.find(({ serial }) => serial === this.settings.printer?.serial);
+    const monitored = sameAccount ? this.settings.monitored : [];
+    const activeSerial = sameAccount ? this.settings.activeSerial : null;
     record.id = randomUUID();
     if (this.closed) throw new CloudError('cloudNetwork');
     await this.vault.save(record);
     try {
-      this.persist({ region, key: record.id, printer: selected || null });
+      this.persist({ region, key: record.id, printers, monitored, activeSerial });
     } catch (error) {
       if (previous) await this.vault.save(previous);
       else await this.vault.clear();
       throw error;
     }
+    this.discoveryAborter?.abort();
     this.record = record;
-    this.printers = printers;
+    this.printers = this.settings.printers;
     this.lastList = this.now();
     this.status = 'cloudSignedIn';
     this.change();
@@ -221,10 +255,11 @@ export class CloudAccount {
   async refresh(signal) {
     if (this.currentStatus() === 'cloudReauth') throw new CloudError('cloudReauth');
     if (this.status !== 'cloudSignedIn' || !this.record) throw new CloudError(this.status);
+    if (this.discovery) await this.discovery;
+    if (this.status !== 'cloudSignedIn') throw new CloudError(this.status);
     if (this.lastList === null || this.now() - this.lastList >= refreshInterval) {
       try {
-        this.printers = await this.api.devices(this.record.region, this.record.token, signal);
-        this.lastList = this.now();
+        await this.updateDevices(this.record, signal);
       } catch (error) {
         if (error?.code === 'cloudReauth') this.invalidate();
         throw error;
@@ -240,7 +275,9 @@ export class CloudAccount {
     if (!Number.isInteger(payload.refreshMs) || payload.refreshMs < 500 || payload.refreshMs > 5000) {
       return 'invalidRefresh';
     }
-    this.persist({ region: this.record.region, key: this.record.id, printer }, {
+    const monitored = Array.isArray(payload.monitored) ? payload.monitored : this.settings.monitored;
+    this.persist({ ...this.settings, printers: this.printers, activeSerial: printer.serial,
+      monitored: [...(monitored ?? []), printer.serial] }, {
       mode: 'cloud', refreshMs: payload.refreshMs
     });
     this.change();
@@ -248,6 +285,7 @@ export class CloudAccount {
   }
 
   async logout() {
+    this.discoveryAborter?.abort();
     this.challenge = null;
     this.status = 'cloudSignedOut';
     this.record = null;
@@ -276,7 +314,8 @@ export class CloudAccount {
   async stop() {
     this.closed = true;
     this.aborter?.abort();
-    await Promise.allSettled([this.operation, this.initializing]);
+    this.discoveryAborter?.abort();
+    await Promise.allSettled([this.operation, this.initializing, this.discovery]);
     this.challenge = null;
     this.record = null;
     this.printers = [];

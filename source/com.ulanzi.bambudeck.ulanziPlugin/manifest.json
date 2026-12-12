@@ -5,7 +5,7 @@
   "Description": "拓竹打印机局域网及云端状态监控",
   "Icon": "assets/icons/online.svg",
   "CategoryIcon": "assets/icons/online.svg",
-  "Version": "1.2.1",
+  "Version": "2.0.0-beta.3",
   "UUID": "com.ulanzi.ulanzistudio.bambudeck",
   "CodePath": "plugin/app.js",
   "Type": "JavaScript",
@@ -200,6 +200,141 @@
         {
           "Name": "连接状态",
           "Image": "assets/icons/reconnect.svg"
+        }
+      ]
+    },
+    {
+      "Name": "AMS 耗材总览",
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsOverview",
+      "Icon": "assets/icons/amsOverview.svg",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "States": [
+        {
+          "Name": "AMS 耗材总览",
+          "Image": "assets/icons/amsOverview.svg"
+        }
+      ]
+    },
+    {
+      "Name": "单个料槽状态",
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsSlot",
+      "Icon": "assets/icons/amsSlot.svg",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "States": [
+        {
+          "Name": "单个料槽状态",
+          "Image": "assets/icons/amsSlot.svg"
+        }
+      ]
+    },
+    {
+      "Name": "当前使用耗材",
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsCurrent",
+      "Icon": "assets/icons/amsCurrent.svg",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "States": [
+        {
+          "Name": "当前使用耗材",
+          "Image": "assets/icons/amsCurrent.svg"
+        }
+      ]
+    },
+    {
+      "Name": "AMS 温湿度",
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsEnvironment",
+      "Icon": "assets/icons/amsEnvironment.svg",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "States": [
+        {
+          "Name": "AMS 温湿度",
+          "Image": "assets/icons/amsEnvironment.svg"
+        }
+      ]
+    },
+    {
+      "Name": "AMS 烘干状态",
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsDrying",
+      "Icon": "assets/icons/amsDrying.svg",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "States": [
+        {
+          "Name": "AMS 烘干状态",
+          "Image": "assets/icons/amsDrying.svg"
+        }
+      ]
+    },
+    {
+      "Name": "上一台打印机",
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerPrev",
+      "Icon": "assets/icons/printerPrev.svg",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "States": [
+        {
+          "Name": "上一台打印机",
+          "Image": "assets/icons/printerPrev.svg"
+        }
+      ]
+    },
+    {
+      "Name": "下一台打印机",
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerNext",
+      "Icon": "assets/icons/printerNext.svg",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "States": [
+        {
+          "Name": "下一台打印机",
+          "Image": "assets/icons/printerNext.svg"
+        }
+      ]
+    },
+    {
+      "Name": "指定打印机",
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerSelect",
+      "Icon": "assets/icons/printerSelect.svg",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "States": [
+        {
+          "Name": "指定打印机",
+          "Image": "assets/icons/printerSelect.svg"
+        }
+      ]
+    },
+    {
+      "Name": "当前打印机",
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerCurrent",
+      "Icon": "assets/icons/printerCurrent.svg",
+      "Controllers": [
+        "Keypad"
+      ],
+      "PropertyInspectorPath": "property-inspector/inspector.html",
+      "States": [
+        {
+          "Name": "当前打印机",
+          "Image": "assets/icons/printerCurrent.svg"
         }
       ]
     }

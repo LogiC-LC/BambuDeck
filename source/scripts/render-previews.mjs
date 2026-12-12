@@ -5,7 +5,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const entry = process.env.BAMBUDECK_PLAYWRIGHT_ENTRY;
 if (!entry) throw new Error('Point BAMBUDECK_PLAYWRIGHT_ENTRY to a development copy of Playwright.');
 const { chromium } = await import(pathToFileURL(entry).href);
-const out = fileURLToPath(new URL('../../previews/', import.meta.url));
+const pkg = new URL('../com.ulanzi.bambudeck.ulanziPlugin/package.json', import.meta.url);
+const { version } = JSON.parse(readFileSync(pkg, 'utf8'));
+const release = version.replace(/^([0-9]+\.[0-9]+)\.0(?=-|$)/, '$1');
+const out = fileURLToPath(new URL(`../../previews-R${release}/`, import.meta.url));
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 980, height: 880 }, deviceScaleFactor: 2 });

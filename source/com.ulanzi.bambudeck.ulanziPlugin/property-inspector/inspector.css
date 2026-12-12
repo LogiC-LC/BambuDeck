@@ -5,12 +5,11 @@
   background: #1e1f22;
 }
 body { margin: 0; }
-form {
+form, #action-settings {
   max-width: 560px;
-  display: grid;
-  gap: 9px;
   padding: 12px 14px;
 }
+form { display: grid; gap: 9px; }
 .fields {
   display: grid;
   grid-template-columns: minmax(92px, 1fr) minmax(130px, 3fr);
@@ -63,3 +62,10 @@ output[data-tone="error"] { color: #ff9c97; }
   text-underline-offset: 3px;
 }
 .token-guide-link:focus-visible { outline: 2px solid #62e78c; outline-offset: 3px; }
+
+.check { display: flex; align-items: center; gap: 8px; }
+.check input { width: 16px; min-height: 16px; margin: 0; }
+.device-list { margin: 0; padding: 0; max-height: 150px; overflow-y: auto; }
+#cloud-delivery { padding-inline-start: 18px; }
+#lan-panel > .check, .device-list { grid-column: 2; }
+#result { padding: 0 14px 12px; display: block; }

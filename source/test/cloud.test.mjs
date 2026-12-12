@@ -212,7 +212,7 @@ test('hybrid inspector envelope supports long tokens and rejects tampering', asy
   assert.equal(key.openEnvelope({ ...envelope, iv: Buffer.alloc(12).toString('base64') }), null);
 });
 
-test('cloud MQTT uses verified TLS, one startup pushall, and passive connection testing', async () => {
+test('cloud MQTT uses verified TLS, startup and recovery pushall, backoff on silence, and passive connection testing', async () => {
   const mock = fakeMqtt();
   const session = new CloudPrinterSession(cloudPrinter(), { connect: mock.connect, clock: mock.clock });
   session.start();
@@ -228,17 +228,27 @@ test('cloud MQTT uses verified TLS, one startup pushall, and passive connection 
   client.message(frame);
   assert.equal(await probe, 'ok');
   assert.equal(await session.test(), 'ok');
-  for (let i = 0; i < 12; i++) {
+  // Broker keepalive alone must not mask an unresponsive printer: proactive pushall runs at 90s,
+  // enters stale at 120s, retries recovery pushall, and reconnects with cloud backoff if unanswered.
+  for (let i = 0; i < 4; i++) {
     mock.clock.advance(30000);
     client.emit('packetreceive', { cmd: 'pingresp' });
   }
   assert.equal(session.view().freshness, 'stale');
-  assert.equal(client.sent.length, 1);
-  assert.equal(client.sent[0].payload.pushing.command, 'pushall');
-  client.emit('close');
+  assert.ok(client.sent.length >= 2);
+  assert.equal(client.sent.every(({ payload }) => payload.pushing.command === 'pushall'), true);
+  // After two unanswered stale recovery pushalls, session fails and backs off instead of staying falsely online.
+  for (let i = 0; i < 2; i++) {
+    mock.clock.advance(30000);
+    if (!client.ended) client.emit('packetreceive', { cmd: 'pingresp' });
+  }
+  assert.equal(session.view().link, 'offline');
+  assert.equal(client.ended, true);
   await flush();
-  mock.clock.advance(30000);
+  // Advance to the scheduled 30s cloud backoff retry (failed at ~167s -> retry at ~197s).
+  mock.clock.advance(16000);
   const replacement = mock.clients[1];
+  assert.ok(replacement);
   replacement.online();
   mock.clock.advance(2000);
   replacement.message({ print: { mc_percent: 0 } });
