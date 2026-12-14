@@ -1,4 +1,0 @@
-0de451878233808d26bbd5e5d1ffe0eb791694e79c0f9cd94d13046bc0fd6228  BambuDeck-R2.0-beta.5-Windows-macOS.zip
-83273e7568096360c197415627852fa1fa64d5dd5f266b3008df7620902012c6  BambuDeck-R2.0-beta.5-Source.zip
-1e167bab01c0f5fa23924d632227621035153d4f485023484c73fc50932840fd  BambuDeck-R2.0-beta.5-Evidence.zip
-fe8631dd725c0192f2a9f64fd978ebe7cf49f88dcda41d62ecea28244afd8249  BambuDeck_R2.0-beta.5_Startup_I18n_Fix.md
