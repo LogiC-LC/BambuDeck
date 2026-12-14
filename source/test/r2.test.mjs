@@ -19,11 +19,16 @@ function directory(t) {
   return dir;
 }
 
-test('R2 catalog keeps the prefix of all twelve R1.2.1 Action definitions byte for byte as JSON data', () => {
+test('All twelve R1.2.1 Action definitions retain structure and simplified Chinese names', () => {
   const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
   const before = read('./fixtures/r1.2.1-manifest.json');
   const after = read('../com.ulanzi.bambudeck.ulanziPlugin/manifest.json');
-  assert.deepEqual(after.Actions.slice(0, 12), before.Actions);
+  const zh = read('../com.ulanzi.bambudeck.ulanziPlugin/zh_CN.json');
+  const localized = after.Actions.slice(0, 12).map(({ Tooltip, ...action }, i) => ({
+    ...action, Name: zh.Actions[i].Name,
+    States: action.States.map((state, j) => ({ ...state, Name: zh.Actions[i].States[j].Name }))
+  }));
+  assert.deepEqual(localized, before.Actions);
   assert.deepEqual(after.Actions.map(({ UUID }) => UUID), actions.map((id) => `${uuid}.${id}`));
   assert.equal(new Set(after.Actions.map(({ UUID }) => UUID)).size, 21);
   assert.deepEqual(after.OS, before.OS);
@@ -157,7 +162,7 @@ test('new 196 × 196 SVG Actions emit only supported units and paginate past 16 
   state.merge(packet(base), 0);
   const view = { ...state.snapshot(), link: 'online', freshness: 'live', printerName: '<甲&乙>' };
   const model = (id, options) => displayModel(id, view, 'zh_CN', 0, options);
-  const svg = (id, options) => renderKey(id, model(id, options));
+  const svg = (id, options) => renderKey(id, model(id, options), 'zh_CN');
   assert.match(svg('amsEnvironment', { unit: 0 }), /湿度等级 3/);
   assert.doesNotMatch(svg('amsEnvironment', { unit: 0 }), /3%/);
   assert.match(svg('amsEnvironment', { unit: 32, zone: 0 }), /36% RH/);

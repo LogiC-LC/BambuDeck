@@ -30,6 +30,19 @@ for (const [path, record] of Object.entries(lock.packages)) {
   else assert.equal(JSON.parse(Buffer.from(archived)).version, record.version);
 }
 const manifest = JSON.parse(Buffer.from(files[`${folder}/manifest.json`]));
+assert.deepEqual(manifest.Banner, [
+  'assets/banners/BambuDeck-01-print-monitor.png',
+  'assets/banners/BambuDeck-02-actions.png',
+  'assets/banners/BambuDeck-03-ams.png'
+]);
+for (const path of manifest.Banner) {
+  const png = Buffer.from(files[`${folder}/${path}`]);
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', path);
+  assert.equal(png.readUInt32BE(16), 960, path);
+  assert.equal(png.readUInt32BE(20), 640, path);
+}
+assert.ok(files[`${folder}/assets/devices/LICENSE`]?.length);
+console.log('Banner check passed: 3 ordered 960x640 PNGs and device artwork license.');
 assert.equal(manifest.Actions.length, 21);
 for (const action of manifest.Actions) {
   for (const path of [action.Icon, action.PropertyInspectorPath, action.States[0].Image]) {
@@ -37,11 +50,16 @@ for (const action of manifest.Actions) {
   }
 }
 
-const { codes } = require('./assets/i18n/locales.js');
+const { codes, data, normalize, guideFile } = require('./assets/i18n/locales.js');
 for (const locale of codes) {
   const catalogue = JSON.parse(Buffer.from(files[`${folder}/${locale}.json`]));
   assert.deepEqual(catalogue.Actions.map((action) => action.UUID), manifest.Actions.map((action) => action.UUID));
-  assert.ok(catalogue.Actions.every((action) => action.Name && action.States[0].Name));
+  assert.equal(catalogue.Description, data[locale].description);
+  assert.ok(catalogue.Actions.every((action, i) => action.Name === data[locale].catalogue[i] &&
+    action.States[0].Name === action.Name && action.Tooltip === data[locale].tooltips[i]));
+  for (const region of ['cn', 'international']) {
+    assert.ok(files[folder + '/property-inspector/help/' + guideFile(locale, region)]);
+  }
 }
 assert.ok(files[`${folder}/assets/i18n/copy.js`]);
 assert.ok(files[`${folder}/assets/i18n/locales.js`]);
@@ -82,6 +100,9 @@ try {
   await until(() => messages.some((msg) => msg.cmd === 'connected' && msg.uuid === manifest.UUID));
   const context = { uuid: manifest.Actions[0].UUID, key: '0_0', actionid: 'smoke-0' };
   const send = (cmd, fields = {}) => peer.send(JSON.stringify({ cmd, ...context, ...fields }));
+  send('setactive', { cmdType: 'NOTIFY', code: 0, active: true });
+  await until(() => messages.some(m => m.cmd === 'getSettings'));
+  send('didReceiveSettings', { settings: {}, cmdType: 'REQUEST' });
   send('add');
   send('sendToPlugin', { payload: { type: 'load' } });
   const settings = await until(() => messages.find((msg) => msg.payload?.type === 'settings'));
@@ -112,8 +133,43 @@ try {
   assert.equal((await childExit)[0], 0);
   const log = readFileSync(join(config, 'diagnostics.log'), 'utf8');
   assert.equal(log.includes(mqtt.accessCode), false);
+  for (const event of ['plugin.started', 'host.registration', 'settings.load.complete', 'controller.ready',
+    'registry.ready', 'credentials.restore', 'settings.request', 'settings.received', 'icon.first',
+    'action.registered', 'action.restored', 'action.active', 'inspector.load', 'inspector.reply']) {
+    assert.ok(log.includes(' ' + event + ' '), event);
+  }
+  const startup = JSON.parse(log.split(' plugin.started ')[1].split('\n')[0]);
+  assert.equal(startup.version, version);
+  assert.equal(startup.pid, processChild.pid);
+  assert.ok(startup.sessionId);
+  assert.equal(startup.rawLanguage, 'ko_KR');
+  assert.equal(startup.language, 'ko_KR');
   assert.match(log, /mqtt\.test\.ok/);
   assert.match(log, /plugin\.stopped/);
+  // Cold starts share one settings file, with a simulated host supplying a different language.
+  const saved = readFileSync(join(config, 'settings.json'));
+  for (const language of [...codes, 'en-US', 'en-GB', 'fr-FR']) {
+    const connection = once(host, 'connection', { signal: AbortSignal.timeout(5000) });
+    processChild = spawn(process.execPath, ['plugin/app.js', '127.0.0.1', String(host.address().port), language], {
+      cwd: join(temp, folder), stdio: 'ignore', env: { ...process.env, BAMBUDECK_CONFIG_DIR: config }
+    });
+    const [socket] = await connection;
+    const received = [];
+    socket.on('message', msg => received.push(JSON.parse(msg.toString())));
+    await until(() => received.some(m => m.cmd === 'connected'));
+    socket.send(JSON.stringify({ cmd: 'add', ...context, title: 'Desk 1' }));
+    socket.send(JSON.stringify({ cmd: 'sendToPlugin', ...context, payload: { type: 'load' } }));
+    const reply = await until(() => received.find(m => m.payload?.type === 'settings'));
+    assert.equal(reply.payload.language, normalize(language));
+    await until(() => received.flatMap(m => m.param?.statelist ?? []).some(row =>
+      Buffer.from(row.data.split(',')[1], 'base64').toString().includes('xml:lang="' + data[normalize(language)].tag + '"')));
+    assert.ok(!received.some(m => /^(setTitle|setSettings)$/i.test(m.cmd)));
+    const exited = once(processChild, 'exit');
+    socket.close();
+    assert.equal((await exited)[0], 0);
+    assert.deepEqual(readFileSync(join(config, 'settings.json')), saved);
+    console.log('Cold start', language, '=>', reply.payload.language, 'settings unchanged');
+  }
   console.log('Archive smoke passed: dependency checks, WebSocket handshake, encrypted settings, TLS MQTT mock, SVG, and cleanup.');
 } finally {
   if (processChild && processChild.exitCode === null && processChild.signalCode === null) processChild.kill();

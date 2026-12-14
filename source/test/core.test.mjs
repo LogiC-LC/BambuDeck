@@ -298,7 +298,7 @@ test('uses the current Studio language across restarts and inspector opens witho
   assert.match(svg(), /xml:lang="de-DE"/);
   assert.equal(locale.normalize('es-MX'), 'es_ES');
   assert.equal(locale.normalize('pt-BR'), 'pt_PT');
-  assert.equal(locale.normalize('fr-FR'), 'zh_CN');
+  assert.equal(locale.normalize('fr-FR'), 'en');
   for (const [language, { tag }] of Object.entries(locale.data)) {
     controller.inspect(context, { type: 'load', studioLanguage: language });
     assert.ok(svg().includes(`xml:lang="${tag}"`));
@@ -307,7 +307,7 @@ test('uses the current Studio language across restarts and inspector opens witho
     assert.equal(store.view().refreshMs, 1500);
   }
   controller.inspect(context, { type: 'load', studioLanguage: 'fr-FR' });
-  assert.equal(host.settings.at(-1).payload.language, 'pt_PT');
+  assert.equal(host.settings.at(-1).payload.language, 'en');
   assert.equal(store.settings.language, undefined);
   assert.deepEqual(JSON.parse(readFileSync(store.file, 'utf8')), prior);
 });
@@ -356,7 +356,7 @@ test('all SVGs distinguish missing fields, zero, stale and offline and escape UT
   assert.match(renderKey('job', displayModel('job', data)), /弹夹&lt;&amp;&quot;测试/);
   assert.match(renderKey('progress', displayModel('progress', data)), /0%/);
   assert.match(renderKey('chamber', displayModel('chamber', data)), />--</);
-  assert.match(renderKey('progress', displayModel('progress', { ...data, freshness: 'stale' })), /数据陈旧/);
+  assert.match(renderKey('progress', displayModel('progress', { ...data, freshness: 'stale' })), /Stale data/);
   assert.match(renderKey('progress', displayModel('progress', { link: 'offline' }, 'en')), /Offline/);
 });
 

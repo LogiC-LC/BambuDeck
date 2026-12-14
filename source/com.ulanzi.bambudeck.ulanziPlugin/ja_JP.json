@@ -6,6 +6,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.progress",
       "Name": "印刷の進捗",
+      "Tooltip": "印刷の進捗をパーセントで表示します。",
       "States": [
         {
           "Name": "印刷の進捗"
@@ -15,6 +16,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.remaining",
       "Name": "残り時間",
+      "Tooltip": "印刷の残り時間の目安を表示します。",
       "States": [
         {
           "Name": "残り時間"
@@ -24,6 +26,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.eta",
       "Name": "完了予定時刻",
+      "Tooltip": "完了予定時刻を現地時間で表示します。",
       "States": [
         {
           "Name": "完了予定時刻"
@@ -33,6 +36,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.nozzle",
       "Name": "ノズル温度",
+      "Tooltip": "ノズルの現在温度と設定温度を表示します。",
       "States": [
         {
           "Name": "ノズル温度"
@@ -42,6 +46,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.bed",
       "Name": "ヒートベッド温度",
+      "Tooltip": "ヒートベッドの現在温度と設定温度を表示します。",
       "States": [
         {
           "Name": "ヒートベッド温度"
@@ -51,6 +56,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.chamber",
       "Name": "チャンバー温度",
+      "Tooltip": "チャンバー内の温度を表示します。",
       "States": [
         {
           "Name": "チャンバー温度"
@@ -60,6 +66,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.layers",
       "Name": "印刷レイヤー",
+      "Tooltip": "現在のレイヤー番号と総数を表示します。",
       "States": [
         {
           "Name": "印刷レイヤー"
@@ -69,6 +76,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.fan",
       "Name": "造形物冷却ファンの速度",
+      "Tooltip": "造形物冷却ファンの速度を表示します。",
       "States": [
         {
           "Name": "造形物冷却ファンの速度"
@@ -78,6 +86,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.status",
       "Name": "印刷状態",
+      "Tooltip": "現在の印刷状態を表示します。",
       "States": [
         {
           "Name": "印刷状態"
@@ -87,6 +96,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.online",
       "Name": "プリンターのオンライン状態",
+      "Tooltip": "プリンターがオンラインか確認します。",
       "States": [
         {
           "Name": "プリンターのオンライン状態"
@@ -96,6 +106,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.job",
       "Name": "現在の印刷ジョブ",
+      "Tooltip": "印刷ジョブの名前と進捗を表示します。",
       "States": [
         {
           "Name": "現在の印刷ジョブ"
@@ -105,6 +116,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.reconnect",
       "Name": "接続状態・再接続",
+      "Tooltip": "接続状態を表示します。押すと再接続します。",
       "States": [
         {
           "Name": "接続状態・再接続"
@@ -114,6 +126,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsOverview",
       "Name": "AMS 一覧",
+      "Tooltip": "各 AMS のフィラメントの色を表示します。押すとページが切り替わります。",
       "States": [
         {
           "Name": "AMS 一覧"
@@ -123,6 +136,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsSlot",
       "Name": "AMS スロット",
+      "Tooltip": "指定した AMS スロットまたは外部スプールの状態を確認します。",
       "States": [
         {
           "Name": "AMS スロット"
@@ -132,6 +146,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsCurrent",
       "Name": "使用中のフィラメント",
+      "Tooltip": "使用中のフィラメントと残量を表示します。",
       "States": [
         {
           "Name": "使用中のフィラメント"
@@ -141,6 +156,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsEnvironment",
       "Name": "AMS 温湿度",
+      "Tooltip": "AMS 内の温度と湿度を表示します。",
       "States": [
         {
           "Name": "AMS 温湿度"
@@ -150,6 +166,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsDrying",
       "Name": "AMS 乾燥",
+      "Tooltip": "乾燥状態と残り時間を表示します。",
       "States": [
         {
           "Name": "AMS 乾燥"
@@ -159,6 +176,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerPrev",
       "Name": "前のプリンター",
+      "Tooltip": "前のプリンターに切り替えます。",
       "States": [
         {
           "Name": "前のプリンター"
@@ -168,6 +186,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerNext",
       "Name": "次のプリンター",
+      "Tooltip": "次のプリンターに切り替えます。",
       "States": [
         {
           "Name": "次のプリンター"
@@ -177,6 +196,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerSelect",
       "Name": "プリンター指定",
+      "Tooltip": "このキーに割り当てたプリンターに切り替えます。",
       "States": [
         {
           "Name": "プリンター指定"
@@ -186,6 +206,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerCurrent",
       "Name": "現在のプリンター",
+      "Tooltip": "現在のプリンターと接続状態を表示します。",
       "States": [
         {
           "Name": "現在のプリンター"

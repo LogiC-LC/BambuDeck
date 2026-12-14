@@ -57,14 +57,19 @@ h3 { margin-top: 14px; margin-bottom: 4px; font-size: 15px; }
 kbd { padding: 0 4px; border: 1px solid #51685a; border-radius: 3px; font: inherit; white-space: nowrap; }
 .note { font-size: 14px; }
 .toolbar, .cookies { margin: 12px 0 4px; }
-.toolbar-crop {
-  overflow: hidden;
-  aspect-ratio: 798 / 187;
-  background: #111111;
+.toolbar-example {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px;
+  background: #111;
   border: 1px solid var(--edge);
   border-radius: 8px;
+  font-size: 14px;
 }
-.toolbar img { display: block; width: 100%; height: auto; transform: translateY(-2.1%); }
+.toolbar-example b { border: 1px solid var(--accent); border-radius: 5px; padding: 1px 8px; }
+.toolbar-example strong { color: var(--accent); }
 figcaption { font-size: 13px; margin-top: 6px; }
 .cookie-diagram { display: grid; grid-template-columns: minmax(130px, 29%) 1fr; background: #202c25; border: 1px solid #486154; border-radius: 8px; overflow: hidden; }
 .site-tree { display: flex; flex-direction: column; gap: 4px; padding: 11px 12px; border-right: 1px solid #486154; font-size: 13px; }
@@ -91,3 +96,6 @@ td:first-child { border-left: 2px solid var(--accent); color: #9cf4ba; }
   .cookie-diagram { grid-template-columns: 1fr; }
   .site-tree { border-right: 0; border-bottom: 1px solid #486154; }
 }
+
+.toolbar-example { flex-wrap: wrap; overflow-wrap: anywhere; }
+.options select { min-width: 0; max-width: 100%; }

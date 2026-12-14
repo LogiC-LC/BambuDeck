@@ -104,7 +104,7 @@ test('entering stale continues processing MQTT packets and UI signature forces r
   const mock = fakeMqtt();
   const host = new MockHost();
   const store = { settings: { mode: 'lan', printers: [printer()], lanActiveId: 'primary', refreshMs: 1000 } };
-  const controller = new Controller(host, { store, sessionFactory: (cfg) => new LanPrinterSession(cfg, mock) });
+  const controller = new Controller(host, { store, language: 'zh_CN', sessionFactory: (cfg) => new LanPrinterSession(cfg, mock) });
   t.after(() => controller.stop());
 
   const contexts = actions.map((id, idx) => ({ uuid: `${uuid}.${id}`, key: `0_${idx}`, actionid: `act-${idx}` }));

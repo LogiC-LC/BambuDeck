@@ -69,19 +69,20 @@ function icon(name, x, y, size, stroke = color.green) {
 }
 
 const CJK_FONTS = {
+  zh_HK: ',PingFang HK,Microsoft JhengHei',
   zh_CN: ',PingFang SC,Microsoft YaHei',
   ja_JP: ',Hiragino Sans,Yu Gothic',
   ko_KR: ',Apple SD Gothic Neo,Malgun Gothic'
 };
 
-function keySvg(body, language = 'zh_CN') {
-  const tag = localeApi.data[language]?.tag ?? 'zh-CN';
+function keySvg(body, language = 'en') {
+  const tag = localeApi.data[language]?.tag ?? 'en';
   const font = `system-ui,Segoe UI${CJK_FONTS[language] ?? ''},sans-serif`;
   return `<svg xmlns="http://www.w3.org/2000/svg" xml:lang="${tag}" width="196" height="196" viewBox="0 0 196 196"><rect x="1" y="1" width="194" height="194" rx="22" fill="${color.background}" stroke="${color.edge}" stroke-width="2"/><g font-family="${font}">${body}</g></svg>`;
 }
 
-function amsKeySvg(body, language = 'zh_CN', defs = '') {
-  const tag = localeApi.data[language]?.tag ?? 'zh-CN';
+function amsKeySvg(body, language = 'en', defs = '') {
+  const tag = localeApi.data[language]?.tag ?? 'en';
   const font = `system-ui,Segoe UI${CJK_FONTS[language] ?? ''},sans-serif`;
   const defsXml = defs ? `<defs>${defs}</defs>` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" xml:lang="${tag}" width="196" height="196" viewBox="0 0 196 196">${defsXml}<rect x="0.75" y="0.75" width="194.5" height="194.5" rx="22" fill="${amsTheme.bg}" stroke="${amsTheme.edge}" stroke-width="1.5"/><g font-family="${font}">${body}</g></svg>`;
@@ -393,7 +394,7 @@ function fit(value, maximum, width) {
 const round = (value) => value == null ? '--' : String(Math.round(value));
 const twoDigits = (n) => String(n).padStart(2, '0');
 
-export function displayModel(id, data, language = 'zh_CN', now = Date.now(), options = {}) {
+export function displayModel(id, data, language = 'en', now = Date.now(), options = {}) {
   const t = labels[localeApi.normalize(language)];
   const { link, freshness } = data;
   const stale = freshness === 'stale';
@@ -470,7 +471,7 @@ export function displayModel(id, data, language = 'zh_CN', now = Date.now(), opt
   }
 }
 
-export function renderKey(id, model, language = 'zh_CN') {
+export function renderKey(id, model, language = 'en') {
   const locale = localeApi.normalize(language);
   if (model.kind === 'amsOverview') return renderAmsOverview(model, locale);
   if (model.kind === 'amsCurrent') return renderAmsCurrent(model, locale);

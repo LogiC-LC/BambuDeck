@@ -6,6 +6,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.progress",
       "Name": "Progresso da impressão",
+      "Tooltip": "Mostrar a percentagem de impressão concluída.",
       "States": [
         {
           "Name": "Progresso da impressão"
@@ -15,6 +16,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.remaining",
       "Name": "Tempo restante",
+      "Tooltip": "Mostrar o tempo restante estimado.",
       "States": [
         {
           "Name": "Tempo restante"
@@ -24,6 +26,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.eta",
       "Name": "Fim estimado",
+      "Tooltip": "Mostrar a hora local prevista para a conclusão.",
       "States": [
         {
           "Name": "Fim estimado"
@@ -33,6 +36,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.nozzle",
       "Name": "Temperatura do bico",
+      "Tooltip": "Mostrar as temperaturas atual e pretendida do bico.",
       "States": [
         {
           "Name": "Temperatura do bico"
@@ -42,6 +46,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.bed",
       "Name": "Temperatura da mesa aquecida",
+      "Tooltip": "Mostrar as temperaturas atual e pretendida da mesa.",
       "States": [
         {
           "Name": "Temperatura da mesa aquecida"
@@ -51,6 +56,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.chamber",
       "Name": "Temperatura da câmara",
+      "Tooltip": "Mostrar a temperatura da câmara.",
       "States": [
         {
           "Name": "Temperatura da câmara"
@@ -60,6 +66,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.layers",
       "Name": "Camadas da impressão",
+      "Tooltip": "Mostrar a camada atual e o total de camadas.",
       "States": [
         {
           "Name": "Camadas da impressão"
@@ -69,6 +76,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.fan",
       "Name": "Velocidade da ventoinha da peça",
+      "Tooltip": "Mostrar a velocidade da ventoinha da peça.",
       "States": [
         {
           "Name": "Velocidade da ventoinha da peça"
@@ -78,6 +86,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.status",
       "Name": "Estado da impressão",
+      "Tooltip": "Mostrar o estado atual da impressão.",
       "States": [
         {
           "Name": "Estado da impressão"
@@ -87,6 +96,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.online",
       "Name": "Disponibilidade da impressora",
+      "Tooltip": "Verificar se a impressora está online.",
       "States": [
         {
           "Name": "Disponibilidade da impressora"
@@ -96,6 +106,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.job",
       "Name": "Trabalho de impressão atual",
+      "Tooltip": "Mostrar o nome e o progresso do trabalho atual.",
       "States": [
         {
           "Name": "Trabalho de impressão atual"
@@ -105,6 +116,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.reconnect",
       "Name": "Estado da ligação e religação",
+      "Tooltip": "Mostrar o estado da ligação. Prima para voltar a ligar.",
       "States": [
         {
           "Name": "Estado da ligação e religação"
@@ -114,6 +126,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsOverview",
       "Name": "Visão geral AMS",
+      "Tooltip": "Ver as cores dos filamentos nos AMS. Prima para mudar de página.",
       "States": [
         {
           "Name": "Visão geral AMS"
@@ -123,6 +136,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsSlot",
       "Name": "Ranhura AMS",
+      "Tooltip": "Verificar a ranhura AMS ou a bobina externa selecionada.",
       "States": [
         {
           "Name": "Ranhura AMS"
@@ -132,6 +146,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsCurrent",
       "Name": "Filamento atual",
+      "Tooltip": "Mostrar o filamento em uso e a quantidade restante.",
       "States": [
         {
           "Name": "Filamento atual"
@@ -141,6 +156,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsEnvironment",
       "Name": "Clima AMS",
+      "Tooltip": "Mostrar a temperatura e a humidade do AMS.",
       "States": [
         {
           "Name": "Clima AMS"
@@ -150,6 +166,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsDrying",
       "Name": "Secagem AMS",
+      "Tooltip": "Mostrar o estado da secagem e o tempo restante.",
       "States": [
         {
           "Name": "Secagem AMS"
@@ -159,6 +176,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerPrev",
       "Name": "Impressora anterior",
+      "Tooltip": "Mudar para a impressora anterior.",
       "States": [
         {
           "Name": "Impressora anterior"
@@ -168,6 +186,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerNext",
       "Name": "Impressora seguinte",
+      "Tooltip": "Mudar para a impressora seguinte.",
       "States": [
         {
           "Name": "Impressora seguinte"
@@ -177,6 +196,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerSelect",
       "Name": "Selecionar impressora",
+      "Tooltip": "Mudar para a impressora atribuída a esta tecla.",
       "States": [
         {
           "Name": "Selecionar impressora"
@@ -186,6 +206,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerCurrent",
       "Name": "Impressora atual",
+      "Tooltip": "Mostrar a impressora ativa e o estado da ligação.",
       "States": [
         {
           "Name": "Impressora atual"

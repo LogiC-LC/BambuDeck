@@ -6,6 +6,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.progress",
       "Name": "Druckfortschritt",
+      "Tooltip": "Druckfortschritt in Prozent anzeigen.",
       "States": [
         {
           "Name": "Druckfortschritt"
@@ -15,6 +16,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.remaining",
       "Name": "Verbleibende Zeit",
+      "Tooltip": "Geschätzte Restzeit anzeigen.",
       "States": [
         {
           "Name": "Verbleibende Zeit"
@@ -24,6 +26,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.eta",
       "Name": "Voraussichtliches Druckende",
+      "Tooltip": "Voraussichtliches Druckende in Ortszeit anzeigen.",
       "States": [
         {
           "Name": "Voraussichtliches Druckende"
@@ -33,6 +36,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.nozzle",
       "Name": "Düsentemperatur",
+      "Tooltip": "Aktuelle und gewünschte Düsentemperatur anzeigen.",
       "States": [
         {
           "Name": "Düsentemperatur"
@@ -42,6 +46,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.bed",
       "Name": "Heizbetttemperatur",
+      "Tooltip": "Aktuelle und gewünschte Heizbetttemperatur anzeigen.",
       "States": [
         {
           "Name": "Heizbetttemperatur"
@@ -51,6 +56,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.chamber",
       "Name": "Kammertemperatur",
+      "Tooltip": "Temperatur der Druckkammer anzeigen.",
       "States": [
         {
           "Name": "Kammertemperatur"
@@ -60,6 +66,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.layers",
       "Name": "Druckschichten",
+      "Tooltip": "Aktuelle Schicht und Gesamtzahl der Schichten anzeigen.",
       "States": [
         {
           "Name": "Druckschichten"
@@ -69,6 +76,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.fan",
       "Name": "Bauteillüfterdrehzahl",
+      "Tooltip": "Drehzahl des Bauteillüfters anzeigen.",
       "States": [
         {
           "Name": "Bauteillüfterdrehzahl"
@@ -78,6 +86,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.status",
       "Name": "Druckstatus",
+      "Tooltip": "Aktuellen Druckstatus anzeigen.",
       "States": [
         {
           "Name": "Druckstatus"
@@ -87,6 +96,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.online",
       "Name": "Drucker-Verfügbarkeit",
+      "Tooltip": "Prüfen, ob der Drucker online ist.",
       "States": [
         {
           "Name": "Drucker-Verfügbarkeit"
@@ -96,6 +106,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.job",
       "Name": "Aktueller Druckauftrag",
+      "Tooltip": "Namen und Fortschritt des Druckauftrags anzeigen.",
       "States": [
         {
           "Name": "Aktueller Druckauftrag"
@@ -105,6 +116,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.reconnect",
       "Name": "Verbindungsstatus und Neuverbinden",
+      "Tooltip": "Verbindungsstatus anzeigen. Zum Neuverbinden drücken.",
       "States": [
         {
           "Name": "Verbindungsstatus und Neuverbinden"
@@ -114,6 +126,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsOverview",
       "Name": "AMS-Übersicht",
+      "Tooltip": "Filamentfarben aller AMS anzeigen. Zum Blättern drücken.",
       "States": [
         {
           "Name": "AMS-Übersicht"
@@ -123,6 +136,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsSlot",
       "Name": "AMS-Steckplatz",
+      "Tooltip": "Gewählten AMS-Steckplatz oder externe Spule prüfen.",
       "States": [
         {
           "Name": "AMS-Steckplatz"
@@ -132,6 +146,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsCurrent",
       "Name": "Aktuelles Filament",
+      "Tooltip": "Verwendetes Filament und Restmenge anzeigen.",
       "States": [
         {
           "Name": "Aktuelles Filament"
@@ -141,6 +156,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsEnvironment",
       "Name": "AMS-Klima",
+      "Tooltip": "Temperatur und Luftfeuchtigkeit im AMS anzeigen.",
       "States": [
         {
           "Name": "AMS-Klima"
@@ -150,6 +166,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsDrying",
       "Name": "AMS-Trocknung",
+      "Tooltip": "Trocknungsstatus und Restzeit anzeigen.",
       "States": [
         {
           "Name": "AMS-Trocknung"
@@ -159,6 +176,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerPrev",
       "Name": "Voriger Drucker",
+      "Tooltip": "Zum vorherigen Drucker wechseln.",
       "States": [
         {
           "Name": "Voriger Drucker"
@@ -168,6 +186,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerNext",
       "Name": "Nächster Drucker",
+      "Tooltip": "Zum nächsten Drucker wechseln.",
       "States": [
         {
           "Name": "Nächster Drucker"
@@ -177,6 +196,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerSelect",
       "Name": "Drucker wählen",
+      "Tooltip": "Zum zugewiesenen Drucker wechseln.",
       "States": [
         {
           "Name": "Drucker wählen"
@@ -186,6 +206,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerCurrent",
       "Name": "Aktueller Drucker",
+      "Tooltip": "Aktiven Drucker und Verbindungsstatus anzeigen.",
       "States": [
         {
           "Name": "Aktueller Drucker"

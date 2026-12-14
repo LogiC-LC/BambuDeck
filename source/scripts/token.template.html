@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="{{tag}}" data-language="{{language}}" data-region="{{regionCode}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{title}} · Bambu Deck</title>
+  <link rel="stylesheet" href="token.css">
+  <script defer src="../../assets/i18n/copy.js?v=205"></script>
+  <script defer src="../../assets/i18n/locales.js?v=205"></script>
+  <script defer src="token.js?v=205"></script>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <div>
+        <p class="product">Bambu Deck</p>
+        <h1 data-copy="title">{{title}}</h1>
+        <p class="intro-text" data-copy="intro">{{intro}}</p>
+      </div>
+      <div class="options">
+        <label for="language" data-copy="languageLabel">{{languageLabel}}</label>
+        <select id="language"></select>
+        <label for="region" data-copy="region">{{region}}</label>
+        <select id="region">
+          <option value="cn"{{cnSelected}} data-copy="cn">{{cn}}</option>
+          <option value="international"{{internationalSelected}} data-copy="international">{{international}}</option>
+        </select>
+      </div>
+    </header>
+
+    <ol class="steps">
+      <li class="step">
+        <h2 data-copy="signIn">{{signIn}}</h2>
+        <div class="login-row">
+          <p data-copy="signInDesc">{{signInDesc}}</p>
+          <a class="makerworld" id="makerworld" href="https://{{domain}}/" target="_blank" rel="noopener noreferrer">{{openSite}}</a>
+        </div>
+        <h3 data-copy="devtools">{{devtools}}</h3>
+        <dl class="shortcuts">
+          <div>
+            <dt>Windows</dt>
+            <dd><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>I</kbd> <span data-copy="or">{{or}}</span> <kbd>F12</kbd></dd>
+          </div>
+          <div>
+            <dt>macOS</dt>
+            <dd><kbd>⌘ Command</kbd> + <kbd>⌥ Option</kbd> + <kbd>I</kbd></dd>
+          </div>
+        </dl>
+        <p class="note" data-copy="safariSetup">{{safariSetup}}</p>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="application">{{application}}</h2>
+        <p data-copy="applicationDesc">{{applicationDesc}}</p>
+        <figure class="toolbar">
+          <div class="toolbar-example" role="img" data-aria="toolbarAlt" aria-label="{{toolbarAlt}}">
+            <span data-copy="devLabel">{{devLabel}}</span><b>+ / »</b><span>→</span><strong data-copy="appLabel">{{appLabel}}</strong>
+          </div>
+          <figcaption data-copy="toolbarCaption">{{toolbarCaption}}</figcaption>
+        </figure>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="find">{{find}}</h2>
+        <p data-copy="findDesc">{{findDesc}}</p>
+        <figure class="cookies">
+          <div class="cookie-diagram">
+            <div class="site-tree">
+              <strong data-copy="storage">{{storage}}</strong>
+              <span data-copy="cookiesLabel">{{cookiesLabel}}</span>
+              <span class="site-selected" id="site-example">{{domain}}</span>
+            </div>
+            <div class="cookie-data">
+              <table aria-label="{{cookieTable}}" data-aria="cookieTable">
+                <thead><tr><th scope="col" data-copy="nameLabel">{{nameLabel}}</th><th scope="col" data-copy="valueLabel">{{valueLabel}}</th></tr></thead>
+                <tbody>
+                  <tr><td><code>token</code></td><td><span class="redacted">••••••••••••</span></td></tr>
+                </tbody>
+              </table>
+              <div class="value-callout" data-copy="copyHere">{{copyHere}}</div>
+            </div>
+          </div>
+          <figcaption data-copy="cookieCaption">{{cookieCaption}}</figcaption>
+        </figure>
+        <p class="note" data-copy="missing">{{missing}}</p>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="paste">{{paste}}</h2>
+        <p data-copy="pasteDesc">{{pasteDesc}}</p>
+        <p class="privacy" data-copy="privacy">{{privacy}}</p>
+      </li>
+    </ol>
+  </main>
+</body>
+</html>

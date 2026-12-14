@@ -19,8 +19,9 @@ function email(value) {
 }
 
 export class CloudAccount {
-  constructor(store, { api, vault = credentialVault(), now = Date.now,
+  constructor(store, { api, vault = credentialVault(), now = Date.now, restoreTimeout = 12000,
     change = () => {}, diagnostic = () => {} } = {}) {
+    this.restoreTimeout = restoreTimeout;
     this.store = store;
     this.api = api ?? new CloudApi({ diagnostic });
     this.vault = vault;
@@ -39,23 +40,61 @@ export class CloudAccount {
     return this.store.settings.cloud ?? { key: null, region: 'international', printers: [], monitored: [], activeSerial: null };
   }
 
-  initialize() {
+  async restore() {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const aborter = this.restoreAbort = new AbortController();
+      const { signal } = aborter;
+      const timeout = setTimeout(() => aborter.abort(), this.restoreTimeout);
+      this.diagnostic('credentials.restore', { stage: 'credentials', attempt });
+      try {
+        const record = await Promise.race([
+          new Promise((_, reject) => signal.addEventListener('abort', () => reject(new CloudError('cloudVault')), { once: true })),
+          this.vault.read(signal)
+        ]);
+        if (attempt > 1 && !this.closed && record?.id === this.settings.key && record.region === this.settings.region) {
+          this.diagnostic('init.recovered', { stage: 'credentials', attempt });
+        }
+        return record;
+      } catch (error) {
+        if (this.closed) throw error;
+        if (signal.aborted) this.diagnostic('init.timeout', { stage: 'credentials', attempt });
+        if (attempt === 2) throw error;
+        this.diagnostic('init.retry', { stage: 'credentials', attempt: 2 });
+      } finally {
+        clearTimeout(timeout);
+        this.restoreAbort = null;
+      }
+    }
+  }
+
+  initialize(retryRead = false) {
+    if (retryRead && this.status === 'cloudVault' && !this.closed && !this.operation && !this.record) {
+      this.initializing = null;
+    }
     if (this.initializing) return this.initializing;
     if (!this.settings.key) {
+      this.diagnostic('credentials.restore', { result: 'skipped' });
       this.initializing = Promise.resolve();
       return this.initializing;
     }
     this.status = 'cloudLoading';
     this.initializing = (async () => {
       try {
-        const record = await this.vault.read();
+        const record = await this.restore();
+        if (this.closed) return;
         if (record?.id === this.settings.key && record.region === this.settings.region) {
           this.record = record;
           this.status = 'cloudSignedIn';
           this.printers = this.settings.printers ?? [];
+          this.diagnostic('credentials.restore', { result: this.currentStatus() === 'cloudSignedIn' ? 'restored' : 'expired' });
           this.discover();
-        } else this.status = 'cloudReauth';
+        } else {
+          this.status = 'cloudReauth';
+          this.diagnostic('credentials.restore', { result: record ? 'mismatch' : 'missing' });
+        }
       } catch {
+        if (this.closed) return this.diagnostic('init.cancelled', { stage: 'credentials' });
+        this.diagnostic('credentials.restore', { result: 'failed' });
         this.status = 'cloudVault';
         this.diagnostic('cloud.result.cloudVault');
       }
@@ -313,6 +352,7 @@ export class CloudAccount {
 
   async stop() {
     this.closed = true;
+    this.restoreAbort?.abort();
     this.aborter?.abort();
     this.discoveryAborter?.abort();
     await Promise.allSettled([this.operation, this.initializing, this.discovery]);

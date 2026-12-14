@@ -69,3 +69,6 @@ output[data-tone="error"] { color: #ff9c97; }
 #cloud-delivery { padding-inline-start: 18px; }
 #lan-panel > .check, .device-list { grid-column: 2; }
 #result { padding: 0 14px 12px; display: block; }
+
+#retry-init, #printer-link { margin: 0 14px 10px; }
+#printer-link:not([hidden]) { display: block; }

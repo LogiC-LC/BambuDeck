@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko-KR" data-language="ko_KR" data-region="cn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>액세스 토큰을 받는 방법 · Bambu Deck</title>
+  <link rel="stylesheet" href="token.css">
+  <script defer src="../../assets/i18n/copy.js?v=205"></script>
+  <script defer src="../../assets/i18n/locales.js?v=205"></script>
+  <script defer src="token.js?v=205"></script>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <div>
+        <p class="product">Bambu Deck</p>
+        <h1 data-copy="title">액세스 토큰을 받는 방법</h1>
+        <p class="intro-text" data-copy="intro">MakerWorld에서 본인의 Bambu 계정으로 로그인한 뒤 브라우저의 토큰을 Bambu Deck에 붙여넣으세요.</p>
+      </div>
+      <div class="options">
+        <label for="language" data-copy="languageLabel">언어</label>
+        <select id="language"></select>
+        <label for="region" data-copy="region">계정 지역</label>
+        <select id="region">
+          <option value="cn" selected data-copy="cn">중국 본토</option>
+          <option value="international" data-copy="international">국제</option>
+        </select>
+      </div>
+    </header>
+
+    <ol class="steps">
+      <li class="step">
+        <h2 data-copy="signIn">MakerWorld에 로그인</h2>
+        <div class="login-row">
+          <p data-copy="signInDesc">계정 지역에 맞는 사이트를 열어 브라우저에서 로그인하세요.</p>
+          <a class="makerworld" id="makerworld" href="https://makerworld.com.cn/" target="_blank" rel="noopener noreferrer">makerworld.com.cn 열기</a>
+        </div>
+        <h3 data-copy="devtools">로그인한 페이지에서 개발자 도구 열기</h3>
+        <dl class="shortcuts">
+          <div>
+            <dt>Windows</dt>
+            <dd><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>I</kbd> <span data-copy="or">또는</span> <kbd>F12</kbd></dd>
+          </div>
+          <div>
+            <dt>macOS</dt>
+            <dd><kbd>⌘ Command</kbd> + <kbd>⌥ Option</kbd> + <kbd>I</kbd></dd>
+          </div>
+        </dl>
+        <p class="note" data-copy="safariSetup">Safari에서는 설정 → 고급에서 웹 개발자 기능을 켜세요. 이전 버전에서는 개발자용 메뉴를 표시하세요.</p>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="application">애플리케이션 패널 찾기</h2>
+        <p data-copy="applicationDesc">Chrome 또는 Edge에서 애플리케이션(Application)을 선택하세요. 탭이 보이지 않으면 + 또는 » 메뉴에서 찾으세요.</p>
+        <figure class="toolbar">
+          <div class="toolbar-example" role="img" data-aria="toolbarAlt" aria-label="개발자 도구 → + / » → 애플리케이션">
+            <span data-copy="devLabel">개발자 도구</span><b>+ / »</b><span>→</span><strong data-copy="appLabel">애플리케이션</strong>
+          </div>
+          <figcaption data-copy="toolbarCaption">+ 또는 » 메뉴에서 숨겨진 탭을 찾으세요. Safari에서는 저장 공간을 바로 여세요.</figcaption>
+        </figure>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="find">쿠키에서 token 찾기</h2>
+        <p data-copy="findDesc">저장 공간 → 쿠키를 펼쳐 해당 MakerWorld 도메인을 선택하세요. 이름이 token인 행을 선택해 값(Value) 전체를 복사하세요. Chrome 또는 Edge에서는 표 아래의 Cookie Value에서도 전체 값을 볼 수 있습니다.</p>
+        <figure class="cookies">
+          <div class="cookie-diagram">
+            <div class="site-tree">
+              <strong data-copy="storage">저장 공간 / Storage</strong>
+              <span data-copy="cookiesLabel">▾ 쿠키</span>
+              <span class="site-selected" id="site-example">makerworld.com.cn</span>
+            </div>
+            <div class="cookie-data">
+              <table aria-label="쿠키 예시" data-aria="cookieTable">
+                <thead><tr><th scope="col" data-copy="nameLabel">이름</th><th scope="col" data-copy="valueLabel">값</th></tr></thead>
+                <tbody>
+                  <tr><td><code>token</code></td><td><span class="redacted">••••••••••••</span></td></tr>
+                </tbody>
+              </table>
+              <div class="value-callout" data-copy="copyHere">↑ 이 행의 전체 값 복사</div>
+            </div>
+          </div>
+          <figcaption data-copy="cookieCaption">예시에서는 값을 가렸습니다. 이름이 token인 행을 선택하세요.</figcaption>
+        </figure>
+        <p class="note" data-copy="missing">token이 없다면 로그인 상태를 확인한 뒤 MakerWorld 페이지를 새로고침하세요.</p>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="paste">Bambu Deck에서 확인</h2>
+        <p data-copy="pasteDesc">플러그인에서 같은 계정 지역을 선택하세요. 전체 값을 액세스 토큰에 붙여넣고 토큰 확인을 선택하세요. 확인되면 프린터를 선택해 설정을 저장하세요.</p>
+        <p class="privacy" data-copy="privacy">토큰은 비밀번호처럼 관리하세요. 액세스 토큰 입력란에만 붙여넣고 스크린샷이나 로그를 공유하기 전에 인증 정보를 가리세요.</p>
+      </li>
+    </ol>
+  </main>
+</body>
+</html>

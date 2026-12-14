@@ -114,7 +114,7 @@
     "invalidCode": "Introduza um código de acesso LAN válido de 8 caracteres.",
     "invalidRefresh": "Introduza um número inteiro entre 500 e 5000 ms.",
     "saveFailed": "Não foi possível guardar as definições. Verifique as permissões da pasta.",
-    "loadFailed": "Não foi possível ler as definições. Volte a introduzi-las e guarde.",
+    "loadFailed": "Não foi possível ler as definições locais. O ficheiro original foi preservado.",
     "unreachable": "Não é possível contactar a impressora. Verifique a alimentação, o IP e a rede local.",
     "timeout": "Tempo de ligação esgotado. Verifique se a impressora está ligada e se o IP está correto.",
     "auth": "A impressora recusou a autenticação. Verifique o código de acesso LAN.",
@@ -123,7 +123,7 @@
     "noData": "MQTT ligado, mas sem dados. Verifique o número de série e os modos LAN e de programador.",
     "changed": "A configuração da ligação mudou. Tente novamente.",
     "cryptoFailed": "Não foi possível cifrar as credenciais. Reabra as definições ou atualize o Ulanzi Studio.",
-    "disconnected": "A ligação ao Ulanzi Studio foi perdida. Reabra o painel.",
+    "disconnected": "Não foi possível ligar ao Ulanzi Studio.",
     "noResponse": "O plugin não respondeu. Reabra o painel.",
     "p2s": "A compatibilidade do P2S com MQTT LAN está por verificar no equipamento.",
     "mode": "Ligação",
@@ -233,7 +233,10 @@
     "offline": "Offline",
     "standby": "Em espera",
     "connecting": "A ligar…",
-    "noReport": "Sem telemetria até agora"
+    "noReport": "Sem telemetria até agora",
+    "retryInit": "Tentar novamente",
+    "settingsTimeout": "Ligado ao Studio, mas o plugin não devolveu as definições.",
+    "printerOffline": "Impressora offline. Verifique a impressora e a rede."
   },
   "guide": {
     "title": "Como obter um token de acesso",
@@ -248,8 +251,8 @@
     "safariSetup": "No Safari, ative as funcionalidades para programadores Web em Definições → Avançadas. Nas versões anteriores, ative o menu Desenvolvimento.",
     "application": "Encontre o separador Aplicação",
     "applicationDesc": "No Chrome ou no Edge, selecione Aplicação (Application). Se o separador estiver oculto, procure no menu + ou ».",
-    "toolbarAlt": "No exemplo, a seta vermelha aponta para o botão + da barra de ferramentas.",
-    "toolbarCaption": "A seta vermelha assinala o botão +. No Safari, abra diretamente Armazenamento (Storage).",
+    "toolbarAlt": "Ferramentas de programador → + / » → Aplicação",
+    "toolbarCaption": "O menu + ou » mostra os separadores ocultos. No Safari, abra diretamente Armazenamento.",
     "find": "Encontre token em Cookies",
     "findDesc": "Expanda Armazenamento → Cookies e selecione o seu domínio MakerWorld. Selecione a linha token e copie o valor completo (Value). No Chrome ou Edge, o valor completo também aparece abaixo da tabela como Cookie Value.",
     "storage": "Armazenamento / Storage",
@@ -260,6 +263,35 @@
     "paste": "Verifique no Bambu Deck",
     "pasteDesc": "Selecione a mesma região no plugin. Cole o valor completo em Token de acesso e selecione Verificar token. Depois, escolha a impressora e guarde as definições.",
     "privacy": "Trate o token como uma palavra-passe. Cole-o apenas no campo Token de acesso e oculte as credenciais antes de partilhar capturas de ecrã ou registos.",
-    "openSite": "Abrir {domain}"
-  }
+    "openSite": "Abrir {domain}",
+    "languageLabel": "Idioma",
+    "devLabel": "Ferramentas de programador",
+    "appLabel": "Aplicação",
+    "nameLabel": "Nome",
+    "valueLabel": "Valor",
+    "cookiesLabel": "▾ Cookies"
+  },
+  "tooltips": [
+    "Mostrar a percentagem de impressão concluída.",
+    "Mostrar o tempo restante estimado.",
+    "Mostrar a hora local prevista para a conclusão.",
+    "Mostrar as temperaturas atual e pretendida do bico.",
+    "Mostrar as temperaturas atual e pretendida da mesa.",
+    "Mostrar a temperatura da câmara.",
+    "Mostrar a camada atual e o total de camadas.",
+    "Mostrar a velocidade da ventoinha da peça.",
+    "Mostrar o estado atual da impressão.",
+    "Verificar se a impressora está online.",
+    "Mostrar o nome e o progresso do trabalho atual.",
+    "Mostrar o estado da ligação. Prima para voltar a ligar.",
+    "Ver as cores dos filamentos nos AMS. Prima para mudar de página.",
+    "Verificar a ranhura AMS ou a bobina externa selecionada.",
+    "Mostrar o filamento em uso e a quantidade restante.",
+    "Mostrar a temperatura e a humidade do AMS.",
+    "Mostrar o estado da secagem e o tempo restante.",
+    "Mudar para a impressora anterior.",
+    "Mudar para a impressora seguinte.",
+    "Mudar para a impressora atribuída a esta tecla.",
+    "Mostrar a impressora ativa e o estado da ligação."
+  ]
 }

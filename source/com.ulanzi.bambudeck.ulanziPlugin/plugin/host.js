@@ -6,25 +6,42 @@ import WebSocket from 'ws';
 export const uuid = 'com.ulanzi.ulanzistudio.bambudeck';
 
 export class Host extends EventEmitter {
-  constructor(address, port) {
+  constructor(address, port, diagnostic = () => {}) {
     super();
     this.state = 'connecting';
     this.connectedAt = null;
     this.lastMessageAt = null;
     this.lastSendAt = null;
     const hostname = address.includes(':') && !address.startsWith('[') ? `[${address}]` : address;
-    this.socket = new WebSocket(`ws://${hostname}:${port}`, { maxPayload: 512 * 1024 });
+    this.url = `ws://${hostname}:${port}`;
+    this.diagnostic = diagnostic;
+    this.connect(1);
+  }
+
+  connect(attempt) {
+    this.diagnostic('host.connecting', { attempt });
+    this.socket = new WebSocket(this.url, { maxPayload: 512 * 1024, handshakeTimeout: 4000 });
     this.socket.on('open', () => {
       this.state = 'open';
       this.connectedAt = Date.now();
-      this.send({ cmd: 'connected', code: 0 });
+      if (attempt > 1) this.diagnostic('init.recovered', { stage: 'host', attempt });
+      const sent = this.send({ cmd: 'connected', code: 0 });
+      this.diagnostic('host.registration', { result: sent ? 'sent' : 'failed' });
+      if (!sent) return this.socket.terminate();
       this.emit('connect');
     });
     this.socket.on('error', (error) => {
+      if (error?.message === 'Opening handshake has timed out') this.diagnostic('init.timeout', { stage: 'host', attempt });
       this.emit('socketError', { code: error?.code });
     });
     this.socket.on('close', () => {
       this.state = 'closed';
+      if (!this.closing && this.connectedAt === null && attempt < 3) {
+        this.diagnostic('init.retry', { stage: 'host', attempt: attempt + 1 });
+        this.retry = setTimeout(() => this.connect(attempt + 1), 500 * attempt);
+        return;
+      }
+      if (!this.connectedAt && !this.closing) this.diagnostic('init.failed', { stage: 'host', attempt });
       this.emit('disconnect');
     });
     this.socket.on('message', (bytes) => this.receive(bytes));
@@ -49,7 +66,22 @@ export class Host extends EventEmitter {
       return;
     }
     this.lastMessageAt = Date.now();
-    if (!data || typeof data.cmd !== 'string' || (data.code !== undefined && data.cmdType !== 'REQUEST')) return;
+    if (!data || typeof data.cmd !== 'string') return;
+    if (data.cmd === 'connected') {
+      if (data.code != null) this.diagnostic('host.registration', { result: data.code === 0 ? 'confirmed' : 'rejected' });
+      return;
+    }
+    // Some hosts deliver lifecycle notifications with code=0. Never echo a notification.
+    const notify = data.cmdType === 'NOTIFY';
+    if (notify) {
+      if (data.code != null && data.code !== 0) return;
+      if (data.code === undefined || ['add', 'setactive', 'clear', 'didReceiveSettings', 'paramfromapp'].includes(data.cmd)
+          || (data.cmd === 'sendToPlugin' && ['load', 'devices.status'].includes((data.payload ?? data.param)?.type))) {
+        this.emit('message', data);
+      }
+      return;
+    }
+    if (data.code !== undefined && data.cmdType !== 'REQUEST') return;
     const { cmd, uuid: action, key, actionid, requestId } = data;
     // Acknowledge routing metadata only. The host retains the request payload.
     this.send({ cmd, uuid: action ?? uuid, key, actionid, requestId, code: 0 });
@@ -82,6 +114,8 @@ export class Host extends EventEmitter {
   }
 
   close() {
+    this.closing = true;
+    clearTimeout(this.retry);
     this.state = 'closed';
     this.socket.terminate();
   }

@@ -23,7 +23,10 @@ const selected = (data) => data.active ?? data.param?.active ?? data.param?.isAc
 
 export class Controller {
   constructor(host, { store = new ConfigStore(), sessionFactory, cloudSessionFactory, key = inspectorKey(),
-    diagnostic = () => {}, cloud = {}, language, healthIntervalMs = 60000 } = {}) {
+    diagnostic = () => {}, cloud = {}, language, settingsWait = [800, 2000, 4000], actionWait = 8000, healthIntervalMs = 60000 } = {}) {
+    diagnostic('controller.initializing');
+    this.settingsWait = settingsWait;
+    this.removed = new Set();
     this.host = host;
     this.store = store;
     this.language = localeApi.normalize(language);
@@ -47,9 +50,17 @@ export class Controller {
         this.host.toast(labels[this.language].done);
       }
     } });
+    diagnostic('registry.ready');
     this.handleMessage = (data) => this.receive(data);
     this.handleConnect = () => {
       this.diagnostic('host.connected', { hostState: this.hostState(), lastUiRefreshAt: this.lastUiRefreshIso() });
+      if (!this.seenAction) {
+        clearTimeout(this.actionTimer);
+        this.actionTimer = setTimeout(() => {
+          this.waitExpired = true;
+          this.diagnostic('init.timeout', { stage: 'actions', count: 0 });
+        }, actionWait).unref();
+      }
       for (const instance of this.instances.values()) instance.signature = undefined;
       this.paint();
     };
@@ -64,6 +75,8 @@ export class Controller {
     this.host.on?.('disconnect', this.handleDisconnect);
     this.host.on?.('socketError', this.handleSocketError);
     if (this.cloudMode) void this.cloud.initialize();
+    else diagnostic('credentials.restore', { result: 'skipped' });
+    diagnostic('controller.ready', { mode: store.settings.mode });
   }
 
   hostState() {
@@ -209,7 +222,11 @@ export class Controller {
       const signature = JSON.stringify([language, id, view.link ?? null, view.freshness ?? null, model]);
       if (signature === instance.signature) continue;
       const image = svgData(renderKey(instance.action, model, language));
-      if (this.host.setBaseDataIcon(instance.context, image)) {
+      const sent = this.host.setBaseDataIcon(instance.context, image);
+      if (!this.iconAttempted) this.diagnostic('icon.first', { result: sent ? 'sent' : 'failed' });
+      else if (sent && this.lastUiRefreshAt === null) this.diagnostic('init.recovered', { stage: 'icon' });
+      this.iconAttempted = true;
+      if (sent) {
         instance.signature = signature;
         this.lastUiRefreshAt = Date.now();
       }
@@ -229,7 +246,7 @@ export class Controller {
     const id = instance ? this.printerId(instance) : this.primaryId;
     const view = this.printerView(id);
     return {
-      action: context.uuid.slice(uuid.length + 1), options: instance?.options ?? {},
+      printerLink: view.link, action: context.uuid.slice(uuid.length + 1), options: instance?.options ?? {},
       ams: {
         units: view.ams?.units.map(({ id, trays, zones }) => ({ id, trays: trays.map(({ tray }) => tray), zones: zones.map(({ id }) => id) })) ?? [],
         external: view.ams?.external.map(({ tray }) => tray) ?? []
@@ -252,15 +269,33 @@ export class Controller {
         const context = contextFrom(item);
         if (!context) continue;
         const key = identity(context);
-        if (this.instances.get(key)?.context.key === context.key) this.instances.delete(key);
+        const instance = this.instances.get(key);
+        if (instance && instance.context.key !== context.key) continue;
+        clearTimeout(instance?.recovery.timer);
+        this.instances.delete(key);
+        this.removed.add(key);
+        if (this.removed.size > 512) this.removed.delete(this.removed.values().next().value);
+        this.countActions('action.cleared');
       }
       this.sync();
       return;
     }
     const context = contextFrom(data);
-    if (!context) return;
+    if (!context) {
+      this.diagnostic('action.ignored', { stage: data.cmd, result: 'invalid' });
+      return;
+    }
+    const key = identity(context);
+    const current = this.instances.get(key);
+    if (data.cmd === 'add' || data.cmd === 'setactive') this.removed.delete(key);
+    else if (this.removed.has(key) || (current && current.context.key !== context.key)) {
+      this.diagnostic('action.ignored', { stage: data.cmd, result: 'late' });
+      return;
+    }
     if (data.cmd === 'sendToPlugin') {
-      this.inspect(context, data.payload ?? data.param);
+      const payload = data.payload ?? data.param;
+      if (payload?.type === 'load' && !current) this.upsert({ cmd: 'inspector' }, context);
+      this.inspect(context, payload);
       return;
     }
     if (data.cmd === 'run' || data.cmd === 'keydown') {
@@ -280,23 +315,85 @@ export class Controller {
       return;
     }
     if (!['add', 'setactive', 'paramfromapp', 'paramfromplugin', 'didReceiveSettings'].includes(data.cmd)) return;
+    this.upsert(data, context);
+  }
+
+  countActions(event, stage) {
+    const list = [...this.instances.values()];
+    this.diagnostic(event, { stage, count: list.length, active: list.filter(i => i.active).length,
+      restored: list.filter(i => i.recovery.received).length });
+  }
+
+  requestSettings(instance) {
+    const { recovery, context } = instance;
+    if (!this.host.send || recovery.received || !instance.active || this.closed || recovery.timer) return;
+    if (recovery.attempt >= this.settingsWait.length) return;
+    const attempt = ++recovery.attempt;
+    if (attempt > 1) this.diagnostic('init.retry', { stage: 'settings', attempt });
+    recovery.timer = setTimeout(() => {
+      recovery.timer = null;
+      const current = this.instances.get(identity(context));
+      if (current?.recovery !== recovery || !current.active || recovery.received || this.closed) return;
+      this.diagnostic('init.timeout', { stage: 'settings', attempt });
+      this.requestSettings(current);
+    }, this.settingsWait[attempt - 1]).unref();
+    const sent = this.host.send({ cmd: 'getSettings', ...context });
+    this.diagnostic('settings.request', { stage: 'settings', attempt, result: sent ? 'sent' : 'failed' });
+  }
+
+  upsert(data, context) {
+    if (!this.seenAction) {
+      clearTimeout(this.actionTimer);
+      this.seenAction = true;
+      this.diagnostic('host.registration', { result: 'traffic' });
+      if (this.waitExpired) this.diagnostic('init.recovered', { stage: 'actions' });
+    }
     const key = identity(context);
     const old = this.instances.get(key);
+    const moved = old && old.context.key !== context.key;
     const desiredActive = selected(data);
     const active = desiredActive == null ? old?.active ?? true
       : desiredActive === true || desiredActive === 1 || desiredActive === 'true' || desiredActive === '1';
-    const settings = data.settings ?? data.param;
-    const options = this.actionOptions(settings, old?.options);
-    const same = old && old.context.key === context.key && JSON.stringify(old.options) === JSON.stringify(options)
-      && old.active === active;
-    const forceRepaint = data.cmd === 'add' || (data.cmd === 'setactive' && active);
-    this.instances.set(key, {
-      action: context.uuid.slice(uuid.length + 1), context, options, active,
-      signature: same && !forceRepaint ? old.signature : undefined, lastPress: old?.lastPress, page: same ? old.page : 0
+    const recovery = !old || moved ? { attempt: 0 } : old.recovery;
+    if (moved || !active) {
+      clearTimeout(old?.recovery.timer);
+      recovery.timer = null;
+      if (!active) recovery.attempt = 0;
+    }
+    const settings = data.settings ?? data.param?.settings ?? data.param;
+    // A fresh key may have a didReceiveSettings envelope with no settings property.
+    const reply = data.cmd === 'didReceiveSettings';
+    const empty = settings == null || settings === '';
+    const received = reply && (empty || (typeof settings === 'object' && !Array.isArray(settings)));
+    const first = received && !recovery.received;
+    if (reply) this.diagnostic('settings.received', {
+      stage: 'settings', attempt: recovery.attempt, result: !received ? 'invalid' : empty ? 'empty' : 'loaded'
     });
-    if (data.cmd === 'add' && !old) this.host.send?.({ cmd: 'getSettings', ...context });
+    if (received) {
+      clearTimeout(recovery.timer);
+      recovery.timer = null;
+      recovery.received = true;
+      if (first && recovery.attempt > 1) this.diagnostic('init.recovered', { stage: 'settings' });
+    }
+    const candidate = this.actionOptions(settings, old?.options);
+    const stale = received && recovery.savedUntil > Date.now() &&
+      JSON.stringify(candidate) !== JSON.stringify(old.options);
+    if (received && !stale && !empty) recovery.savedUntil = 0;
+    const options = (data.cmd === 'add' && recovery.received) || stale ? old.options : candidate;
+    const same = old && !moved && JSON.stringify(old.options) === JSON.stringify(options) && old.active === active;
+    const forceRepaint = data.cmd === 'add' || (data.cmd === 'setactive' && active);
+    const instance = {
+      action: context.uuid.slice(uuid.length + 1), context, recovery, options, active,
+      signature: same && !forceRepaint ? old.signature : undefined, lastPress: old?.lastPress, page: same ? old.page : 0
+    };
+    this.instances.set(key, instance);
+    if (!old || moved) this.countActions('action.registered', data.cmd);
+    if (first) this.countActions('action.restored', data.cmd);
+    if (old?.active !== active || data.cmd === 'setactive') this.countActions('action.active', data.cmd);
     this.sync();
     this.paint();
+    if (first && recovery.inspected) this.reply(context, 'options', this.inspectorView(context));
+    this.requestSettings(instance);
   }
 
   actionOptions(input, options = {}) {
@@ -312,22 +409,50 @@ export class Controller {
   }
 
   reply(context, type, fields = {}) {
-    if (!this.closed) this.host.sendToPropertyInspector(context, { type, ...fields });
+    if (!this.closed) return this.host.sendToPropertyInspector(context, { type, ...fields });
   }
 
   inspect(context, payload) {
     if (payload?.type === 'load') {
-      const language = localeApi.normalize(payload.studioLanguage, this.language);
+      const language = payload.studioLanguage == null ? this.language : localeApi.normalize(payload.studioLanguage);
       if (this.language !== language) {
         this.language = language;
         this.paint();
       }
-      const reply = () => this.reply(context, 'settings', {
+      const recovery = this.instances.get(identity(context))?.recovery;
+      if (recovery) recovery.inspected = true;
+      const attempt = payload.attempt;
+      if (this.store.loadError && this.store instanceof ConfigStore) {
+        this.diagnostic('settings.load.begin', { stage: 'config' });
+        const restored = new ConfigStore(this.store.dir);
+        if (restored.hasFile && !restored.loadError) {
+          this.store = this.cloud.store = restored;
+          if (!this.cloud.record) this.cloud.initializing = null;
+          this.diagnostic('init.recovered', { stage: 'config' });
+          this.diagnostic('settings.load.complete', { stage: 'config', result: 'restored', mode: restored.settings.mode });
+          this.sync();
+          this.paint();
+        } else this.diagnostic('settings.readFailed', { stage: 'config', result: 'failed' });
+      }
+      this.diagnostic('inspector.load', { rawLanguage: payload.studioLanguage, language, attempt });
+      if (attempt > 1) {
+        this.diagnostic('init.timeout', { stage: 'inspector', attempt: attempt - 1 });
+        this.diagnostic('init.retry', { stage: 'inspector', attempt });
+      }
+      // Never gate local settings on a keychain prompt, device discovery or MQTT.
+      if (this.store.settings.cloud?.key && !this.cloud.record) {
+        void this.cloud.initialize(payload.retryRead === true && attempt === 1);
+      }
+      const sent = this.reply(context, 'settings', {
         ...this.store.view(), language: this.language, publicKey: this.key.publicKey,
+        loadId: Number.isSafeInteger(payload.loadId) ? payload.loadId : undefined,
         cloud: this.cloud.view(identity(context)), ...this.inspectorView(context)
       });
-      if (this.store.settings.cloud?.key && !this.cloud.record) void this.cloud.initialize().then(reply);
-      else reply();
+      this.diagnostic('inspector.reply', { result: sent === false ? 'failed' : 'sent', attempt });
+    } else if (payload?.type === 'load.result') {
+      this.diagnostic(payload.ok === true ? 'init.recovered' : 'init.timeout', {
+        stage: 'inspector', attempt: payload.attempt
+      });
     } else if (payload?.type === 'devices.status') {
       const { options, ...view } = this.inspectorView(context);
       this.reply(context, 'devices', { ...view, cloud: this.cloud.view(identity(context)) });
@@ -338,6 +463,9 @@ export class Controller {
       if (!this.host.send?.({ cmd: 'setSettings', ...context, settings: options })) {
         return this.reply(context, 'result', { result: 'saveFailed' });
       }
+      clearTimeout(instance.recovery.timer);
+      instance.recovery.received = true;
+      instance.recovery.savedUntil = Date.now() + this.settingsWait.reduce((sum, ms) => sum + ms, 0);
       this.instances.set(identity(context), { ...instance, options, signature: undefined, page: 0 });
       this.sync();
       this.paint();
@@ -451,6 +579,8 @@ export class Controller {
     this.host.off?.('socketError', this.handleSocketError);
     clearTimeout(this.timer);
     this.timer = null;
+    clearTimeout(this.actionTimer);
+    for (const instance of this.instances.values()) clearTimeout(instance.recovery.timer);
     this.instances.clear();
     this.tests.clear();
     await Promise.all([this.cloud.stop(), this.registry.stop()]);

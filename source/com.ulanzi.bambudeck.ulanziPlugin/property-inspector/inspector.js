@@ -5,8 +5,11 @@ const locale = globalThis.bambuLocales;
 const field = (id) => document.getElementById(id);
 const form = field('printer');
 const codeField = field('code');
-const studioLanguage = locale.normalize(new URLSearchParams(location.search).get('language'), null);
-let language = studioLanguage ?? locale.normalize();
+function studioLanguage() {
+  const value = new URLSearchParams(location.search).get('language');
+  return value == null ? null : locale.normalize(value);
+}
+let language = studioLanguage() ?? 'en';
 const mode = field('mode');
 const region = field('cloud-region');
 const method = field('cloud-method');
@@ -31,6 +34,7 @@ let busy = true;
 let available = false;
 let forceLogin = false;
 let loadingTimer;
+let credentialTimer;
 let savedCode = false;
 let savedMode = 'lan';
 let selected = '';
@@ -48,7 +52,7 @@ function translate() {
   for (const node of document.querySelectorAll('[data-string]')) node.textContent = t(node.dataset.string);
   field('code-hint').textContent = t(savedCode ? 'codeSaved' : 'codeHint');
   codeField.placeholder = savedCode ? '••••••••' : '';
-  tokenGuide.href = './help/token.html?' + new URLSearchParams({ region: region.value, language });
+  tokenGuide.href = './help/' + locale.guideFile(language, region.value);
   const statusKey = cloud.challenge ? 'cloudAwaitCode'
     : isSignedIn() && cloud.selected ? 'cloudAccountReady' : cloud.status;
   field('cloud-status').textContent = t(statusKey);
@@ -88,7 +92,7 @@ function pair(id, hidden) {
 
 function updateControls() {
   const cloudMode = isCloud();
-  const lock = busy || !available;
+  const lock = busy || !available || (cloudMode && cloud.status === 'cloudLoading');
   const challenge = Boolean(cloud.challenge);
   const pick = isSignedIn() && !forceLogin && !challenge;
   field('lan-panel').hidden = cloudMode;
@@ -140,6 +144,14 @@ function setBusy(value) {
 
 function setCloud(model, refreshRegion = false) {
   if (!model) return;
+  clearTimeout(credentialTimer);
+  if (model.status === 'cloudVault' && model.hasAuthorization && isCloud()) retry.hidden = false;
+  else if (available) retry.hidden = true;
+  if (model.status === 'cloudLoading') {
+    credentialTimer = setTimeout(() => {
+      if (available && cloud.status === 'cloudLoading') bootError('settingsTimeout');
+    }, 30000);
+  }
   cloud = model;
   if (refreshRegion || cloud.challenge) region.value = cloud.region || 'international';
   if (refreshRegion && region.value === 'cn' && !cloud.challenge && !isSignedIn()) method.value = 'token';
@@ -208,12 +220,13 @@ function amsSuggestions() {
 }
 
 function deviceView(message) {
+  field('printer-link').hidden = message.printerLink !== 'offline';
   action = message.action || action;
   monitoredDevices = message.devices || [];
   const delivery = monitoredDevices.map(({ name, serial, subscription, delivery, link, reasonCode }) => {
     if (!subscription) return '';
-    const status = delivery === 'live' ? t('freshLive') : t(delivery) || t(link);
-    const code = reasonCode !== null ? ` (${reasonCode})` : '';
+    const status = delivery === 'live' ? t('freshLive') : t(delivery) || t(link) || locale.data[language].keys[link];
+    const code = reasonCode != null ? ` (${reasonCode})` : '';
     return [name || serial, t(subscription) + code, status].filter(Boolean).join(' · ');
   }).filter(Boolean);
   const newDelivery = JSON.stringify(delivery);
@@ -370,9 +383,11 @@ field('action-save').addEventListener('click', () => {
   $UD.sendToPlugin({ type: 'action.save', options });
 });
 tokenGuide.addEventListener('click', (event) => {
+  const path = 'help/' + locale.guideFile(studioLanguage() ?? language, region.value);
+  tokenGuide.href = './' + path;
   if ($UD.mode === 'simulate' || $UD.websocket?.readyState !== WebSocket.OPEN) return;
   event.preventDefault();
-  $UD.openUrl('./property-inspector/help/token.html', true, { region: region.value, language });
+  $UD.openUrl('./property-inspector/' + path, true);
 });
 
 field('cloud-start').addEventListener('click', () => {
@@ -438,8 +453,73 @@ field('test').addEventListener('click', () => {
   $UD.sendToPlugin({ type: 'test', mode: mode.value });
 });
 
+const retry = field('retry-init');
+let bootTimer;
+let connections = 0;
+let loadAttempt = 0;
+let loadId = Date.now();
+let actionDirty = false;
+controls.addEventListener('input', () => { actionDirty = true; });
+
+function bootError(reason) {
+  clearTimeout(bootTimer);
+  available = false;
+  setBusy(false);
+  retry.hidden = false;
+  feedback(reason, 'error');
+}
+
+function requestLocal(attempt = 1, retryRead = false) {
+  clearTimeout(bootTimer);
+  if ($UD.websocket?.readyState !== WebSocket.OPEN) return disconnected();
+  if (attempt > 3) {
+    bootError('settingsTimeout');
+    $UD.sendToPlugin({ type: 'load.result', ok: false, attempt: loadAttempt });
+    return;
+  }
+  loadAttempt = attempt;
+  bootTimer = setTimeout(() => requestLocal(attempt + 1), [1000, 2000, 4000][attempt - 1]);
+  $UD.sendToPlugin({ type: 'load', studioLanguage: studioLanguage(), attempt, loadId, retryRead });
+}
+
+function disconnected() {
+  clearTimeout(bootTimer);
+  clearInterval(statusTimer);
+  clearTimeout(credentialTimer);
+  available = false;
+  for (const id of ['code', 'cloud-password', 'cloud-token', 'cloud-code']) field(id).value = '';
+  if (connections >= 3) return bootError('disconnected');
+  setBusy(false);
+  feedback('disconnected', 'error');
+  bootTimer = setTimeout(connectStudio, 500 * connections);
+}
+
+function connectStudio() {
+  connections++;
+  bootTimer = setTimeout(disconnected, 4000);
+  try {
+    $UD.connect('com.ulanzi.ulanzistudio.bambudeck.progress');
+  } catch {
+    disconnected();
+  }
+}
+
+retry.addEventListener('click', () => {
+  retry.hidden = true;
+  connections = 0;
+  feedback('loading');
+  if ($UD.websocket?.readyState === WebSocket.OPEN) {
+    available = false;
+    updateControls();
+    loadId++;
+    requestLocal(1, cloud.status === 'cloudVault');
+  } else connectStudio();
+});
+
 $UD.onConnected(() => {
-  $UD.sendToPlugin({ type: 'load', studioLanguage });
+  retry.hidden = true;
+  loadId++;
+  requestLocal();
   clearInterval(statusTimer);
   statusTimer = setInterval(() => {
     if (available && !busy && !document.hidden) $UD.sendToPlugin({ type: 'devices.status' });
@@ -448,18 +528,22 @@ $UD.onConnected(() => {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && available && !busy) $UD.sendToPlugin({ type: 'devices.status' });
 });
-$UD.on('close', () => {
-  available = false;
-  clearInterval(statusTimer);
-  for (const id of ['code', 'cloud-password', 'cloud-token', 'cloud-code']) field(id).value = '';
-  setBusy(false);
-  feedback('disconnected', 'error');
-});
+$UD.on('close', disconnected);
 $UD.onSendToPropertyInspector(({ payload, param }) => {
   const message = payload ?? param;
   if (message?.type === 'settings') {
+    if ($UD.websocket?.readyState !== WebSocket.OPEN ||
+        (message.loadId != null && (message.loadId !== loadId || available))) return;
+    if (message.loadError) return bootError('loadFailed');
+    if (!Number.isFinite(message.refreshMs)) return bootError('settingsTimeout');
+    clearTimeout(bootTimer);
+    if (loadAttempt > 1 && !available) $UD.sendToPlugin({ type: 'load.result', ok: true, attempt: loadAttempt });
+    connections = 0;
+    retry.hidden = true;
+    actionDirty = false;
     field('refresh').value = message.refreshMs;
-    language = studioLanguage ?? locale.normalize(message.language, language);
+    // Save acknowledgements may omit language. Keep the last Studio selection in that case.
+    language = studioLanguage() ?? (message.language == null ? language : locale.normalize(message.language));
     mode.value = message.mode || 'lan';
     savedMode = mode.value;
     publicKey = message.publicKey || publicKey;
@@ -469,8 +553,11 @@ $UD.onSendToPropertyInspector(({ payload, param }) => {
     setCloud(message.cloud, true);
     deviceView(message);
     setBusy(false);
-    if (message.loadError) feedback('loadFailed', 'error');
-    else feedback(message.result || '', message.result ? 'ok' : '');
+    feedback(message.result || '', message.result ? 'ok' : '');
+  } else if (!available) {
+    return;
+  } else if (message?.type === 'options') {
+    if (available && !actionDirty) deviceView(message);
   } else if (message?.type === 'cloudResult') {
     const success = ['cloudSignedIn', 'cloudSelected', 'cloudListReady', 'cloudNoPrinters',
       'cloudEmailNeeded', 'cloudTotpNeeded', 'cloudLoggedOut', 'cloudCancelled'].includes(message.result);
@@ -485,14 +572,18 @@ $UD.onSendToPropertyInspector(({ payload, param }) => {
     setBusy(false);
     feedback(cloud.challenge && success ? '' : message.result, success ? 'ok' : 'error', message.retryMs, message.detail);
   } else if (message?.type === 'devices' || message?.type === 'actionSaved') {
-    if (message.type === 'devices' && !dirty) {
-      if (message.cloud && JSON.stringify(message.cloud) !== JSON.stringify(cloud)) setCloud(message.cloud);
+    if (message.type === 'devices' && (!dirty || cloud.status === 'cloudLoading')) {
+      if (message.cloud && JSON.stringify(message.cloud) !== JSON.stringify(cloud)) {
+        setCloud(message.cloud);
+        updateControls();
+      }
       if (savedMode === 'lan' && message.activeId && [...lanActive.options].some(({ value }) => value === message.activeId)) {
         lanActive.value = message.activeId;
       }
     }
     deviceView(message);
     if (message.type === 'actionSaved') {
+      actionDirty = false;
       setBusy(false);
       feedback('actionSaved', 'ok');
     }
@@ -510,5 +601,5 @@ $UD.onSendToPropertyInspector(({ payload, param }) => {
 // Use the Studio locale with the plugin's own translated strings.
 $UD.localizeUI = translate;
 translate();
-setBusy(true);
-$UD.connect('com.ulanzi.ulanzistudio.bambudeck.progress');
+updateControls();
+connectStudio();

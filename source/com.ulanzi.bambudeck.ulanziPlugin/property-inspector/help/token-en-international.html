@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" data-language="en" data-region="international">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How to get an Access Token · Bambu Deck</title>
+  <link rel="stylesheet" href="token.css">
+  <script defer src="../../assets/i18n/copy.js?v=205"></script>
+  <script defer src="../../assets/i18n/locales.js?v=205"></script>
+  <script defer src="token.js?v=205"></script>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <div>
+        <p class="product">Bambu Deck</p>
+        <h1 data-copy="title">How to get an Access Token</h1>
+        <p class="intro-text" data-copy="intro">Sign in to your Bambu account on MakerWorld, then paste the browser token into Bambu Deck.</p>
+      </div>
+      <div class="options">
+        <label for="language" data-copy="languageLabel">Language</label>
+        <select id="language"></select>
+        <label for="region" data-copy="region">Account region</label>
+        <select id="region">
+          <option value="cn" data-copy="cn">Mainland China</option>
+          <option value="international" selected data-copy="international">International</option>
+        </select>
+      </div>
+    </header>
+
+    <ol class="steps">
+      <li class="step">
+        <h2 data-copy="signIn">Sign in to MakerWorld</h2>
+        <div class="login-row">
+          <p data-copy="signInDesc">Open the site for your Bambu account region and sign in through your browser.</p>
+          <a class="makerworld" id="makerworld" href="https://makerworld.com/" target="_blank" rel="noopener noreferrer">Open makerworld.com</a>
+        </div>
+        <h3 data-copy="devtools">Open Developer Tools on the signed-in page</h3>
+        <dl class="shortcuts">
+          <div>
+            <dt>Windows</dt>
+            <dd><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>I</kbd> <span data-copy="or">or</span> <kbd>F12</kbd></dd>
+          </div>
+          <div>
+            <dt>macOS</dt>
+            <dd><kbd>⌘ Command</kbd> + <kbd>⌥ Option</kbd> + <kbd>I</kbd></dd>
+          </div>
+        </dl>
+        <p class="note" data-copy="safariSetup">In Safari, enable web developer features in Settings → Advanced. In older versions, enable the Develop menu.</p>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="application">Find the Application panel</h2>
+        <p data-copy="applicationDesc">In Chrome or Edge DevTools, select Application. If the tab is hidden, look in the + or » menu.</p>
+        <figure class="toolbar">
+          <div class="toolbar-example" role="img" data-aria="toolbarAlt" aria-label="In the DevTools toolbar, choose + or » and then Application.">
+            <span data-copy="devLabel">DevTools</span><b>+ / »</b><span>→</span><strong data-copy="appLabel">Application</strong>
+          </div>
+          <figcaption data-copy="toolbarCaption">The + or » menu reveals hidden panels. In Safari, open Storage directly.</figcaption>
+        </figure>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="find">Find token under Cookies</h2>
+        <p data-copy="findDesc">Expand Storage → Cookies and select your MakerWorld domain. Select the row named token and copy its full Value. In Chrome or Edge, the full Cookie Value also appears below the table.</p>
+        <figure class="cookies">
+          <div class="cookie-diagram">
+            <div class="site-tree">
+              <strong data-copy="storage">Storage</strong>
+              <span data-copy="cookiesLabel">▾ Cookies</span>
+              <span class="site-selected" id="site-example">makerworld.com</span>
+            </div>
+            <div class="cookie-data">
+              <table aria-label="Cookie example" data-aria="cookieTable">
+                <thead><tr><th scope="col" data-copy="nameLabel">Name</th><th scope="col" data-copy="valueLabel">Value</th></tr></thead>
+                <tbody>
+                  <tr><td><code>token</code></td><td><span class="redacted">••••••••••••</span></td></tr>
+                </tbody>
+              </table>
+              <div class="value-callout" data-copy="copyHere">↑ Copy the full Value from this row</div>
+            </div>
+          </div>
+          <figcaption data-copy="cookieCaption">The example masks the value. Select the row named token.</figcaption>
+        </figure>
+        <p class="note" data-copy="missing">If the token is missing, make sure you are signed in and refresh the MakerWorld page.</p>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="paste">Verify in Bambu Deck</h2>
+        <p data-copy="pasteDesc">Select the same account region in the plugin. Paste the full value into Access Token and select Verify Token. Once verified, select your printer and save settings.</p>
+        <p class="privacy" data-copy="privacy">Treat the token like a password. Paste it only into the Access Token field and mask credentials before sharing screenshots or logs.</p>
+      </li>
+    </ol>
+  </main>
+</body>
+</html>

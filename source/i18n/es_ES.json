@@ -114,7 +114,7 @@
     "invalidCode": "Introduce un código de acceso LAN válido de 8 caracteres.",
     "invalidRefresh": "Introduce un número entero entre 500 y 5000 ms.",
     "saveFailed": "No se pudieron guardar los ajustes. Comprueba los permisos de la carpeta.",
-    "loadFailed": "No se pudieron leer los ajustes. Vuelve a introducirlos y guárdalos.",
+    "loadFailed": "No se pudo leer la configuración local. Se ha conservado el archivo original.",
     "unreachable": "La impresora no está accesible. Comprueba la alimentación, la IP y la red local.",
     "timeout": "Tiempo de espera agotado. Comprueba que la impresora está encendida y la IP es correcta.",
     "auth": "La impresora rechazó el acceso. Comprueba el código de acceso LAN.",
@@ -123,7 +123,7 @@
     "noData": "MQTT conectado, pero sin datos. Comprueba el número de serie y los modos LAN y de desarrollador.",
     "changed": "Se modificó la conexión. Vuelve a intentarlo.",
     "cryptoFailed": "No se pudieron cifrar las credenciales. Vuelve a abrir el panel o actualiza Ulanzi Studio.",
-    "disconnected": "Desconectado de Ulanzi Studio. Vuelve a abrir el panel.",
+    "disconnected": "No se puede conectar a Ulanzi Studio.",
     "noResponse": "El complemento no responde. Vuelve a abrir el panel.",
     "p2s": "La compatibilidad del P2S con MQTT LAN está pendiente de comprobar en el equipo.",
     "mode": "Conexión",
@@ -233,7 +233,10 @@
     "offline": "Sin conexión",
     "standby": "En espera",
     "connecting": "Conectando…",
-    "noReport": "Aún sin telemetría"
+    "noReport": "Aún sin telemetría",
+    "retryInit": "Reintentar",
+    "settingsTimeout": "Conectado a Studio, pero el complemento no devolvió la configuración.",
+    "printerOffline": "Impresora sin conexión. Comprueba la impresora y la red."
   },
   "guide": {
     "title": "Cómo obtener un token de acceso",
@@ -248,8 +251,8 @@
     "safariSetup": "En Safari, activa las funciones para desarrolladores web en Ajustes → Avanzado. En versiones anteriores, activa el menú Desarrollo.",
     "application": "Busca la pestaña Aplicación",
     "applicationDesc": "En Chrome o Edge, selecciona Aplicación (Application). Si la pestaña está oculta, búscala en el menú + o ».",
-    "toolbarAlt": "La flecha roja del ejemplo señala el botón más de la barra de herramientas.",
-    "toolbarCaption": "La flecha roja señala el botón +. En Safari, abre directamente Almacenamiento (Storage).",
+    "toolbarAlt": "Herramientas de desarrollo → + / » → Aplicación",
+    "toolbarCaption": "El menú + o » muestra las pestañas ocultas. En Safari, abre Almacenamiento directamente.",
     "find": "Busca token en Cookies",
     "findDesc": "Despliega Almacenamiento → Cookies y elige tu dominio de MakerWorld. Selecciona la fila token y copia su valor completo (Value). En Chrome o Edge también aparece debajo de la tabla como Cookie Value.",
     "storage": "Almacenamiento / Storage",
@@ -260,6 +263,35 @@
     "paste": "Verifica en Bambu Deck",
     "pasteDesc": "Elige la misma región en el complemento. Pega el valor completo en Token de acceso y pulsa Verificar token. Después, selecciona la impresora y guarda los ajustes.",
     "privacy": "Trata el token como una contraseña. Pégalo solo en Token de acceso y oculta tus credenciales antes de compartir capturas o registros.",
-    "openSite": "Abrir {domain}"
-  }
+    "openSite": "Abrir {domain}",
+    "languageLabel": "Idioma",
+    "devLabel": "Herramientas de desarrollo",
+    "appLabel": "Aplicación",
+    "nameLabel": "Nombre",
+    "valueLabel": "Valor",
+    "cookiesLabel": "▾ Cookies"
+  },
+  "tooltips": [
+    "Mostrar el porcentaje de impresión completado.",
+    "Mostrar el tiempo restante estimado.",
+    "Mostrar la hora local prevista de finalización.",
+    "Mostrar las temperaturas actual y objetivo de la boquilla.",
+    "Mostrar las temperaturas actual y objetivo de la cama.",
+    "Mostrar la temperatura de la cámara.",
+    "Mostrar la capa actual y el total de capas.",
+    "Mostrar la velocidad del ventilador de capa.",
+    "Mostrar el estado de la impresión.",
+    "Comprobar si la impresora está en línea.",
+    "Mostrar el nombre y el progreso del trabajo actual.",
+    "Ver el estado de conexión. Pulsa para volver a conectar.",
+    "Ver los colores de los filamentos de los AMS. Pulsa para cambiar de página.",
+    "Comprobar la ranura AMS o la bobina externa seleccionada.",
+    "Mostrar el filamento en uso y la cantidad restante.",
+    "Mostrar la temperatura y la humedad del AMS.",
+    "Ver el estado del secado y el tiempo restante.",
+    "Cambiar a la impresora anterior.",
+    "Cambiar a la impresora siguiente.",
+    "Cambiar a la impresora asignada a esta tecla.",
+    "Mostrar la impresora activa y el estado de conexión."
+  ]
 }

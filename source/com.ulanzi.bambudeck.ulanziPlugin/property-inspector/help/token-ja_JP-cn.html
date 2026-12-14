@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja-JP" data-language="ja_JP" data-region="cn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>アクセストークンの取得方法 · Bambu Deck</title>
+  <link rel="stylesheet" href="token.css">
+  <script defer src="../../assets/i18n/copy.js?v=205"></script>
+  <script defer src="../../assets/i18n/locales.js?v=205"></script>
+  <script defer src="token.js?v=205"></script>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <div>
+        <p class="product">Bambu Deck</p>
+        <h1 data-copy="title">アクセストークンの取得方法</h1>
+        <p class="intro-text" data-copy="intro">MakerWorld で自分の Bambu アカウントにログインし、ブラウザーのトークンを Bambu Deck に貼り付けます。</p>
+      </div>
+      <div class="options">
+        <label for="language" data-copy="languageLabel">言語</label>
+        <select id="language"></select>
+        <label for="region" data-copy="region">アカウントの地域</label>
+        <select id="region">
+          <option value="cn" selected data-copy="cn">中国本土</option>
+          <option value="international" data-copy="international">国際</option>
+        </select>
+      </div>
+    </header>
+
+    <ol class="steps">
+      <li class="step">
+        <h2 data-copy="signIn">MakerWorld にログインする</h2>
+        <div class="login-row">
+          <p data-copy="signInDesc">アカウントの地域に対応するサイトを開き、ブラウザーでログインします。</p>
+          <a class="makerworld" id="makerworld" href="https://makerworld.com.cn/" target="_blank" rel="noopener noreferrer">makerworld.com.cn を開く</a>
+        </div>
+        <h3 data-copy="devtools">ログインしたページで開発者ツールを開く</h3>
+        <dl class="shortcuts">
+          <div>
+            <dt>Windows</dt>
+            <dd><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>I</kbd> <span data-copy="or">または</span> <kbd>F12</kbd></dd>
+          </div>
+          <div>
+            <dt>macOS</dt>
+            <dd><kbd>⌘ Command</kbd> + <kbd>⌥ Option</kbd> + <kbd>I</kbd></dd>
+          </div>
+        </dl>
+        <p class="note" data-copy="safariSetup">Safari では「設定 → 詳細」で Web デベロッパ向けの機能を有効にします。古いバージョンでは「開発」メニューを表示します。</p>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="application">「アプリケーション」を見つける</h2>
+        <p data-copy="applicationDesc">Chrome または Edge で「アプリケーション」（Application）を選びます。タブが見当たらない場合は「+」または「»」メニューを開きます。</p>
+        <figure class="toolbar">
+          <div class="toolbar-example" role="img" data-aria="toolbarAlt" aria-label="開発者ツール → + / » → アプリケーション">
+            <span data-copy="devLabel">開発者ツール</span><b>+ / »</b><span>→</span><strong data-copy="appLabel">アプリケーション</strong>
+          </div>
+          <figcaption data-copy="toolbarCaption">「+」または「»」から非表示のタブを開けます。Safari では「ストレージ」を直接開きます。</figcaption>
+        </figure>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="find">Cookie の token を見つける</h2>
+        <p data-copy="findDesc">「ストレージ → Cookie」を展開して、該当する MakerWorld ドメインを選びます。名前が token の行を選び、「値」（Value）をすべてコピーします。Chrome または Edge では表の下の Cookie Value にも全体が表示されます。</p>
+        <figure class="cookies">
+          <div class="cookie-diagram">
+            <div class="site-tree">
+              <strong data-copy="storage">ストレージ / Storage</strong>
+              <span data-copy="cookiesLabel">▾ Cookie</span>
+              <span class="site-selected" id="site-example">makerworld.com.cn</span>
+            </div>
+            <div class="cookie-data">
+              <table aria-label="Cookie の例" data-aria="cookieTable">
+                <thead><tr><th scope="col" data-copy="nameLabel">名前</th><th scope="col" data-copy="valueLabel">値</th></tr></thead>
+                <tbody>
+                  <tr><td><code>token</code></td><td><span class="redacted">••••••••••••</span></td></tr>
+                </tbody>
+              </table>
+              <div class="value-callout" data-copy="copyHere">↑ この行の値をすべてコピー</div>
+            </div>
+          </div>
+          <figcaption data-copy="cookieCaption">例では値を伏せています。名前が token の行を選んでください。</figcaption>
+        </figure>
+        <p class="note" data-copy="missing">token が見つからない場合は、ログインを確認して MakerWorld のページを再読み込みしてください。</p>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="paste">Bambu Deck で確認する</h2>
+        <p data-copy="pasteDesc">プラグインで同じアカウント地域を選びます。値全体を「アクセストークン」に貼り付け、「トークンを確認」を選びます。確認できたらプリンターを選んで設定を保存します。</p>
+        <p class="privacy" data-copy="privacy">トークンはパスワードと同じように扱ってください。アクセストークン欄にだけ貼り付け、スクリーンショットやログを共有する前に認証情報を隠してください。</p>
+      </li>
+    </ol>
+  </main>
+</body>
+</html>

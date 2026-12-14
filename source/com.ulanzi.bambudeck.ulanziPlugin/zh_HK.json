@@ -1,0 +1,217 @@
+{
+  "Name": "Bambu Deck",
+  "Category": "Bambu Deck",
+  "Description": "拓竹印表機區域網絡及雲端狀態監控",
+  "Actions": [
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.progress",
+      "Name": "列印進度",
+      "Tooltip": "查看列印進度百分比。",
+      "States": [
+        {
+          "Name": "列印進度"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.remaining",
+      "Name": "剩餘時間",
+      "Tooltip": "查看預計剩餘列印時間。",
+      "States": [
+        {
+          "Name": "剩餘時間"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.eta",
+      "Name": "預計完成",
+      "Tooltip": "以當地時間顯示預計完成時間。",
+      "States": [
+        {
+          "Name": "預計完成"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.nozzle",
+      "Name": "噴嘴溫度",
+      "Tooltip": "查看噴嘴目前溫度和目標溫度。",
+      "States": [
+        {
+          "Name": "噴嘴溫度"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.bed",
+      "Name": "熱床溫度",
+      "Tooltip": "查看熱床目前溫度和目標溫度。",
+      "States": [
+        {
+          "Name": "熱床溫度"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.chamber",
+      "Name": "腔體溫度",
+      "Tooltip": "查看印表機腔體溫度。",
+      "States": [
+        {
+          "Name": "腔體溫度"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.layers",
+      "Name": "列印層數",
+      "Tooltip": "查看目前層數和總層數。",
+      "States": [
+        {
+          "Name": "列印層數"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.fan",
+      "Name": "模型風扇",
+      "Tooltip": "查看模型冷卻風扇轉速比例。",
+      "States": [
+        {
+          "Name": "模型風扇"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.status",
+      "Name": "列印狀態",
+      "Tooltip": "查看目前列印狀態。",
+      "States": [
+        {
+          "Name": "列印狀態"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.online",
+      "Name": "印表機在線",
+      "Tooltip": "檢查印表機是否在線。",
+      "States": [
+        {
+          "Name": "印表機在線"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.job",
+      "Name": "目前任務",
+      "Tooltip": "查看目前任務名稱和進度。",
+      "States": [
+        {
+          "Name": "目前任務"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.reconnect",
+      "Name": "連接狀態",
+      "Tooltip": "查看連接狀態，按下可重新連線。",
+      "States": [
+        {
+          "Name": "連接狀態"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsOverview",
+      "Name": "AMS 耗材總覽",
+      "Tooltip": "查看各組 AMS 的耗材顏色，按下可翻頁。",
+      "States": [
+        {
+          "Name": "AMS 耗材總覽"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsSlot",
+      "Name": "單個料槽狀態",
+      "Tooltip": "查看指定 AMS 料槽或外置料架的狀態。",
+      "States": [
+        {
+          "Name": "單個料槽狀態"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsCurrent",
+      "Name": "目前使用耗材",
+      "Tooltip": "查看使用中的耗材和剩餘量。",
+      "States": [
+        {
+          "Name": "目前使用耗材"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsEnvironment",
+      "Name": "AMS 溫濕度",
+      "Tooltip": "查看 AMS 溫度和濕度。",
+      "States": [
+        {
+          "Name": "AMS 溫濕度"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsDrying",
+      "Name": "AMS 烘乾狀態",
+      "Tooltip": "查看烘乾狀態和剩餘時間。",
+      "States": [
+        {
+          "Name": "AMS 烘乾狀態"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerPrev",
+      "Name": "上一台印表機",
+      "Tooltip": "切換至上一台印表機。",
+      "States": [
+        {
+          "Name": "上一台印表機"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerNext",
+      "Name": "下一台印表機",
+      "Tooltip": "切換至下一台印表機。",
+      "States": [
+        {
+          "Name": "下一台印表機"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerSelect",
+      "Name": "指定印表機",
+      "Tooltip": "切換至此按鍵指定的印表機。",
+      "States": [
+        {
+          "Name": "指定印表機"
+        }
+      ]
+    },
+    {
+      "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerCurrent",
+      "Name": "目前印表機",
+      "Tooltip": "查看目前印表機名稱和連接狀態。",
+      "States": [
+        {
+          "Name": "目前印表機"
+        }
+      ]
+    }
+  ]
+}

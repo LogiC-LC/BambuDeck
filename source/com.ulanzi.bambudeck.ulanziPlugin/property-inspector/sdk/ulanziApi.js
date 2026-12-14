@@ -34,6 +34,7 @@ class UlanziStreamDeck {
     }
 
     if (this.websocket) {
+      this.websocket.onopen = this.websocket.onclose = this.websocket.onmessage = this.websocket.onerror = null;
       this.websocket.close();
       this.websocket = null;
     }
@@ -97,16 +98,11 @@ class UlanziStreamDeck {
 
       const data = evt && evt.data ? JSON.parse(evt.data) : null;
 
-      Utils.log(
-        `[ULANZIDECK] ${
-          this.isMain ? "MAIN" : "CLIENT"
-        } WEBSOCKET MESSGE DATA:${JSON.stringify(data)}`
-      );
-
       //没有数据或者有data.code属性,且cmdType不等于REQUEST，则返回
       if (
         !data ||
-        (typeof data.code !== "undefined" && data.cmdType !== "REQUEST")
+        (typeof data.code !== "undefined" && data.cmdType !== "REQUEST" &&
+          !(data.cmdType === "NOTIFY" && data.code === 0 && data.cmd === "sendToPropertyInspector"))
       )
         return;
 
@@ -400,7 +396,7 @@ class UlanziStreamDeck {
    *  @param {string} context 可选 | 唯一id。非必传，由action页面发出时可以不传，由主服务发出必传
    */
   setSettings(settings, context) {
-    console.warn('===---setSettings:', JSON.stringify(settings), context)
+
     const { uuid, key, actionid } = context ? this.decodeContext(context) : {};
     this.send(Events.SETSETTINGS, {
       uuid: uuid || this.uuid,

@@ -6,7 +6,17 @@ Bambu Deck is a read-only Bambu Lab printer monitor for Ulanzi Deck. It includes
 
 ## 下载与安装 · Installation
 
-### 测试版 · R2.0-beta.3（AMS 显示优化 + 多打印机 + 陈旧自动恢复）
+### 测试版 · R2.0-beta.5
+
+修复启动时的按键恢复和配置加载，增加脱敏诊断，Access Token 帮助页支持八种语言。Windows 与 macOS 的真实 Studio 重启仍待验收。
+
+This beta improves startup recovery and adds an eight-language Access Token guide. Studio restart testing on Windows and macOS is pending.
+
+- [Windows / macOS 安装包](BambuDeck-R2.0-beta.5-Windows-macOS.zip)
+- [完整源码](BambuDeck-R2.0-beta.5-Source.zip) · [SHA-256](SHA256SUMS-R2.0-beta.5.txt)
+- [修复报告](BambuDeck_R2.0-beta.5_Startup_I18n_Fix.md) · [模拟测试与截图](BambuDeck-R2.0-beta.5-Evidence.zip)
+
+### 历史测试版 · R2.0-beta.3（AMS 显示优化 + 多打印机 + 陈旧自动恢复）
 - [R2.0-beta.3 安装包 · Windows and macOS](BambuDeck-R2.0-beta.3-Windows-macOS.zip)
 - [SHA-256 校验](SHA256SUMS-R2.0-beta.3.txt)
 - [R2.0-beta.3 开发与验收报告](BambuDeck_R2.0-beta.3_AMS_UI_Optimization.md)

@@ -60,6 +60,7 @@ try {
   });
   await page.exposeFunction('mockPlugin', async (payload) => {
     switch (payload.type) {
+      case 'devices.status': return { type: 'devices', devices: [] };
       case 'load': {
         assert.ok(payload.studioLanguage === null || locale.codes.includes(payload.studioLanguage));
         return { type: 'settings', mode: 'lan', language: payload.studioLanguage ?? startupLanguage,
@@ -105,10 +106,14 @@ try {
   await openTokenInspector(null, 'international');
   await guide.press('Enter');
   assert.deepEqual(await page.evaluate(() => globalThis.mockOpenedUrl), {
-    url: './property-inspector/help/token.html', local: true, param: { region: 'international', language: 'zh_CN' }
+    url: './property-inspector/help/token-zh_CN-international.html', local: true, param: undefined
   });
   startupLanguage = 'ko_KR';
   await openTokenInspector(null, 'international');
+  assert.equal(await guide.innerText(), locale.data.ko_KR.inspector.tokenGuide);
+  await page.evaluate(() => $UD.receive({ payload: { type: 'settings', mode: 'cloud', refreshMs: 1000,
+    result: 'saved', action: 'amsSlot', cloud: { status: 'cloudSignedOut', region: 'cn' } } }));
+  assert.equal(await page.locator('#result').innerText(), locale.data.ko_KR.inspector.saved);
   assert.equal(await guide.innerText(), locale.data.ko_KR.inspector.tokenGuide);
   await page.setViewportSize({ width: 300, height: 620 });
   for (const [code, { tag, inspector: copy }] of Object.entries(locale.data)) {
@@ -117,16 +122,36 @@ try {
     assert.equal(await guide.innerText(), copy.tokenGuide);
     await guide.click();
     assert.deepEqual(await page.evaluate(() => globalThis.mockOpenedUrl), {
-      url: './property-inspector/help/token.html', local: true, param: { region: 'cn', language: code }
+      url: './property-inspector/help/' + locale.guideFile(code, 'cn'), local: true, param: undefined
     });
-    assert.equal(await guide.getAttribute('href'), `./help/token.html?region=cn&language=${code}`);
+    assert.equal(await guide.getAttribute('href'), './help/' + locale.guideFile(code, 'cn'));
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, code);
+    await page.evaluate(() => $UD.receive({ payload: { type: 'devices', action: 'amsSlot', devices: [
+      { name: 'Demo', id: 'a', subscription: 'denied', link: 'blocked' }
+    ] } }));
+    assert.equal(await page.locator('#cloud-delivery li').textContent(),
+      ['Demo', copy.denied, locale.data[code].keys.blocked].join(' · '));
+    assert.equal(await page.locator('#ams-unit').getAttribute('placeholder'), copy.automatic);
+    assert.equal(await page.locator('#action-printer option').first().textContent(), copy.followActive);
+    await page.locator('#cloud-start').click();
+    assert.equal(await page.locator('#result').innerText(), copy.cloudTokenInvalid);
   }
   await page.setViewportSize({ width: 500, height: 620 });
-  if (!checkOnly) {
-    await openTokenInspector('de_DE', 'cn');
+  for (const code of [...locale.codes, 'en-US', 'en-GB', 'zh-TW', 'zh-Hant', 'fr-FR']) {
+    await openTokenInspector(code, 'international');
+    assert.equal(await guide.innerText(), locale.data[locale.normalize(code)].inspector.tokenGuide);
+    await guide.click();
+    assert.equal((await page.evaluate(() => globalThis.mockOpenedUrl)).url,
+      './property-inspector/help/' + locale.guideFile(code, 'international'));
     await page.evaluate(() => document.activeElement?.blur());
-    await page.locator('form').screenshot({ path: join(out, 'inspector-de.png') });
+    if (!checkOnly && locale.codes.includes(code)) await page.locator('form').screenshot({ path: join(out, 'inspector-' + code + '.png') });
+  }
+  // Reused inspector with a new Studio query, without a full page load.
+  for (const language of ['zh_CN','en-US','ja_JP','en-GB','zh_HK','fr-FR']) {
+    await page.evaluate(lang => history.replaceState(null, '', '?language=' + lang), language);
+    await guide.click();
+    assert.equal((await page.evaluate(() => globalThis.mockOpenedUrl)).url,
+      './property-inspector/help/' + locale.guideFile(language, 'international'));
   }
   await openTokenInspector('zh_CN', 'cn');
 
@@ -137,7 +162,7 @@ try {
   await local.goto(helpFile + '?region=international&language=en');
   assert.equal(await local.locator('h1').innerText(), 'How to get an Access Token');
   assert.equal(await local.locator('#makerworld').getAttribute('href'), 'https://makerworld.com/');
-  assert.equal(await local.locator('.toolbar img').evaluate((img) => img.complete && img.naturalWidth === 798), true);
+  assert.match(await local.locator('.toolbar-example').innerText(), /Application/);
   assert.match(await local.locator('.shortcuts').innerText(), /Windows[\s\S]+Ctrl[\s\S]+macOS[\s\S]+Command/);
   await local.locator('#region').selectOption('cn');
   await local.goto(helpFile + '?region=cn&language=zh_CN');
@@ -147,21 +172,56 @@ try {
     await local.evaluate(() => document.activeElement?.blur());
     await local.screenshot({ path: tokenGuidePreview, fullPage: true });
   }
-  if (!checkOnly) {
-    await local.goto(helpFile + '?region=international&language=de_DE');
-    await local.screenshot({ path: join(out, 'token-guide-de.png'), fullPage: true });
-  }
-  await local.setViewportSize({ width: 375, height: 725 });
-  for (const [code, { tag, guide: copy }] of Object.entries(locale.data)) {
+  for (const code of [...locale.codes,'en-GB','zh-TW','fr-FR', '']) {
+    const { tag, guide: copy } = locale.data[locale.guideLanguage(code)];
     await local.goto(helpFile + '?' + new URLSearchParams({ region: 'international', language: code }));
-    assert.equal(await local.locator('#language').count(), 0);
     assert.equal(await local.locator('html').getAttribute('lang'), tag);
-    assert.equal(await local.title(), copy.title + ' · Bambu Deck');
-    const p = await local.locator('[data-copy], [data-alt], [data-aria]').evaluateAll((elements) =>
-      elements.map((node) => [node.dataset.copy || node.dataset.alt || node.dataset.aria,
-        node.dataset.copy ? node.textContent : node.getAttribute(node.dataset.alt ? 'alt' : 'aria-label')]));
-    for (const [id, value] of p) assert.equal(value, copy[id]);
-    assert.equal(await local.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, code);
+    for (const region of ['international', 'cn']) {
+      const domain = region === 'cn' ? 'makerworld.com.cn' : 'makerworld.com';
+      const file = pathToFileURL(join(inspector, 'help', locale.guideFile(code, region))).href;
+      await local.goto(file);
+      assert.equal(await local.locator('html').getAttribute('lang'), tag);
+      assert.equal(await local.title(), copy.title + ' · Bambu Deck');
+      assert.equal(await local.locator('#makerworld').getAttribute('href'), 'https://' + domain + '/');
+      assert.equal(await local.locator('#site-example').innerText(), domain);
+      assert.equal(await local.locator('#makerworld').innerText(), copy.openSite.replace('{domain}', domain));
+      const pairs = await local.locator('[data-copy], [data-aria]').evaluateAll((elements) =>
+        elements.map((node) => [node.dataset.copy || node.dataset.aria,
+          node.dataset.copy ? node.textContent : node.getAttribute('aria-label')]));
+      for (const [id, value] of pairs) assert.equal(value, copy[id]);
+      if (tag === 'en') assert.doesNotMatch(await local.evaluate(() => {
+        const content = document.body.cloneNode(true);
+        content.querySelector('#language').remove(); // Native names belong in the switcher.
+        return content.textContent;
+      }), /\p{Script=Han}/u);
+      if (!checkOnly && locale.codes.includes(code) && region === 'international') {
+        await local.screenshot({ path: join(out, 'token-guide-' + code + '.png'), fullPage: true });
+      }
+      if (locale.codes.includes(code)) {
+        assert.equal(await local.locator('#language option').count(), 8);
+        assert.equal(await local.locator('#language').inputValue(), code);
+        for (const language of locale.codes) {
+          await local.locator('#language').selectOption(language);
+          const translated = locale.data[language].guide;
+          assert.equal(await local.title(), translated.title + ' · Bambu Deck');
+          assert.equal(await local.locator('#region').inputValue(), region);
+          assert.equal(await local.locator('#makerworld').getAttribute('href'), 'https://' + domain + '/');
+          assert.equal(await local.locator('#makerworld').innerText(), translated.openSite.replace('{domain}', domain));
+          for (const [key, value] of await local.locator('[data-copy],[data-aria]').evaluateAll(nodes =>
+            nodes.map(n => [n.dataset.copy || n.dataset.aria, n.dataset.copy ? n.textContent : n.getAttribute('aria-label')]))) {
+            assert.equal(value, translated[key]);
+          }
+        }
+        await local.locator('#language').selectOption(code);
+      }
+      await local.setViewportSize({ width: 375, height: 725 });
+      assert.equal(await local.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, code);
+      await local.locator('#region').selectOption(region === 'cn' ? 'international' : 'cn');
+      assert.notEqual(await local.locator('#site-example').innerText(), domain);
+      assert.equal(await local.locator('html').getAttribute('lang'), tag);
+      await local.setViewportSize({ width: 1024, height: 900 });
+    }
+    console.log(code || '(empty)', 'guide:', tag, 'both regions OK');
   }
   await local.close();
 
@@ -227,7 +287,7 @@ try {
   await page.evaluate(() => document.activeElement?.blur());
   if (!checkOnly) await card.screenshot({ path: join(out, 'cloud-printer.png') });
   assert.deepEqual(errors, []);
-  console.log('Studio language was applied to the inspector, local guide, and SVGs in all seven languages with simulated data.');
+  console.log('Studio language was applied to the inspector, local guide, and SVGs in all eight languages with simulated data.');
 } finally {
   await browser.close();
 }

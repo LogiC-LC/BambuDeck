@@ -190,8 +190,8 @@ try {
   assert.deepEqual(failures, []);
   mqtt.emit({ print: { mc_percent: 81 } }, 'SIMULATOR002');
   await icon(dashboard, progress, '81%');
-  await dashboard.screenshot({ path: join(output, 'R2.0-Ulanzi-Simulator.png') });
-  await writeFileSync(join(output, 'R2.0-ImageProbe-Simulator.jsonl'), readFileSync(file));
+  await dashboard.screenshot({ path: join(output, 'previews-R2.0-beta.5', 'R2.0-beta.5-Multi-Ulanzi-Simulator.png') });
+  await writeFileSync(join(output, 'R2.0-beta.5-ImageProbe-Simulator.jsonl'), readFileSync(file));
 } finally {
   await browser?.close();
   for (const child of childProcesses) {

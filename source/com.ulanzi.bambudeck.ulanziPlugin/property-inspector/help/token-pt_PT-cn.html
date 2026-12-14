@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-PT" data-language="pt_PT" data-region="cn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Como obter um token de acesso · Bambu Deck</title>
+  <link rel="stylesheet" href="token.css">
+  <script defer src="../../assets/i18n/copy.js?v=205"></script>
+  <script defer src="../../assets/i18n/locales.js?v=205"></script>
+  <script defer src="token.js?v=205"></script>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <div>
+        <p class="product">Bambu Deck</p>
+        <h1 data-copy="title">Como obter um token de acesso</h1>
+        <p class="intro-text" data-copy="intro">Inicie sessão no MakerWorld com a sua conta Bambu e cole o token do navegador no Bambu Deck.</p>
+      </div>
+      <div class="options">
+        <label for="language" data-copy="languageLabel">Idioma</label>
+        <select id="language"></select>
+        <label for="region" data-copy="region">Região da conta</label>
+        <select id="region">
+          <option value="cn" selected data-copy="cn">China continental</option>
+          <option value="international" data-copy="international">Internacional</option>
+        </select>
+      </div>
+    </header>
+
+    <ol class="steps">
+      <li class="step">
+        <h2 data-copy="signIn">Inicie sessão no MakerWorld</h2>
+        <div class="login-row">
+          <p data-copy="signInDesc">Abra o site da região da sua conta e inicie sessão no navegador.</p>
+          <a class="makerworld" id="makerworld" href="https://makerworld.com.cn/" target="_blank" rel="noopener noreferrer">Abrir makerworld.com.cn</a>
+        </div>
+        <h3 data-copy="devtools">Abra as ferramentas de desenvolvimento na página com a sessão iniciada</h3>
+        <dl class="shortcuts">
+          <div>
+            <dt>Windows</dt>
+            <dd><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>I</kbd> <span data-copy="or">ou</span> <kbd>F12</kbd></dd>
+          </div>
+          <div>
+            <dt>macOS</dt>
+            <dd><kbd>⌘ Command</kbd> + <kbd>⌥ Option</kbd> + <kbd>I</kbd></dd>
+          </div>
+        </dl>
+        <p class="note" data-copy="safariSetup">No Safari, ative as funcionalidades para programadores Web em Definições → Avançadas. Nas versões anteriores, ative o menu Desenvolvimento.</p>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="application">Encontre o separador Aplicação</h2>
+        <p data-copy="applicationDesc">No Chrome ou no Edge, selecione Aplicação (Application). Se o separador estiver oculto, procure no menu + ou ».</p>
+        <figure class="toolbar">
+          <div class="toolbar-example" role="img" data-aria="toolbarAlt" aria-label="Ferramentas de programador → + / » → Aplicação">
+            <span data-copy="devLabel">Ferramentas de programador</span><b>+ / »</b><span>→</span><strong data-copy="appLabel">Aplicação</strong>
+          </div>
+          <figcaption data-copy="toolbarCaption">O menu + ou » mostra os separadores ocultos. No Safari, abra diretamente Armazenamento.</figcaption>
+        </figure>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="find">Encontre token em Cookies</h2>
+        <p data-copy="findDesc">Expanda Armazenamento → Cookies e selecione o seu domínio MakerWorld. Selecione a linha token e copie o valor completo (Value). No Chrome ou Edge, o valor completo também aparece abaixo da tabela como Cookie Value.</p>
+        <figure class="cookies">
+          <div class="cookie-diagram">
+            <div class="site-tree">
+              <strong data-copy="storage">Armazenamento / Storage</strong>
+              <span data-copy="cookiesLabel">▾ Cookies</span>
+              <span class="site-selected" id="site-example">makerworld.com.cn</span>
+            </div>
+            <div class="cookie-data">
+              <table aria-label="Exemplo de cookie" data-aria="cookieTable">
+                <thead><tr><th scope="col" data-copy="nameLabel">Nome</th><th scope="col" data-copy="valueLabel">Valor</th></tr></thead>
+                <tbody>
+                  <tr><td><code>token</code></td><td><span class="redacted">••••••••••••</span></td></tr>
+                </tbody>
+              </table>
+              <div class="value-callout" data-copy="copyHere">↑ Copie o valor completo desta linha</div>
+            </div>
+          </div>
+          <figcaption data-copy="cookieCaption">O valor está oculto no exemplo. Selecione a linha com o nome token.</figcaption>
+        </figure>
+        <p class="note" data-copy="missing">Se o token não aparecer, confirme que iniciou sessão e atualize a página do MakerWorld.</p>
+      </li>
+
+      <li class="step">
+        <h2 data-copy="paste">Verifique no Bambu Deck</h2>
+        <p data-copy="pasteDesc">Selecione a mesma região no plugin. Cole o valor completo em Token de acesso e selecione Verificar token. Depois, escolha a impressora e guarde as definições.</p>
+        <p class="privacy" data-copy="privacy">Trate o token como uma palavra-passe. Cole-o apenas no campo Token de acesso e oculte as credenciais antes de partilhar capturas de ecrã ou registos.</p>
+      </li>
+    </ol>
+  </main>
+</body>
+</html>

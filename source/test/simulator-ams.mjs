@@ -176,7 +176,7 @@ try {
   await waitSvg(dashboard, currentKey, '>--<');
 
   // Capture live Ulanzi Deck Simulator screenshot
-  await dashboard.screenshot({ path: join(output, 'previews-R2.0-beta.3', 'R2.0-beta.3-Ulanzi-Simulator.png') });
+  await dashboard.screenshot({ path: join(output, 'previews-R2.0-beta.5', 'R2.0-beta.5-Ulanzi-Simulator.png') });
 
   // Press amsOverview key -> paginates to Page 2 showing AMS HT
   await dashboard.evaluate((row) => send('run', row), overviewKey);

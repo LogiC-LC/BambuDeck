@@ -309,7 +309,7 @@ test('Multi-printer switch, key pagination, and stale auto-recovery work cleanly
     settings: { mode: 'lan', printers: [p1, p2], lanActiveId: 'p1', refreshMs: 1000 },
     save(next) { this.settings = next; }
   };
-  const controller = new Controller(host, { store, sessionFactory: (cfg) => new LanPrinterSession(cfg, mock) });
+  const controller = new Controller(host, { store, language: 'zh_CN', sessionFactory: (cfg) => new LanPrinterSession(cfg, mock) });
   t.after(() => controller.stop());
 
   const add = (id, action, settings) => {
@@ -393,7 +393,7 @@ test('Multi-printer switch, key pagination, and stale auto-recovery work cleanly
   assert.match(host.frames.get('cur'), /01 · ASA/);
 });
 
-test('Scheme A and B render cleanly across all seven supported languages within byte budget', () => {
+test('Scheme A and B render cleanly across all supported languages within byte budget', () => {
   const sample = viewOf({
     ams: {
       ams: [{

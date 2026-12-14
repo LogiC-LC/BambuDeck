@@ -1,11 +1,12 @@
 {
   "Name": "Bambu Deck",
   "Category": "Bambu Deck",
-  "Description": "LAN and cloud monitoring for Bambu Lab printers",
+  "Description": "Real-time Bambu Lab printer monitoring via LAN and cloud.",
   "Actions": [
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.progress",
       "Name": "Print Progress",
+      "Tooltip": "Show print progress as a percentage.",
       "States": [
         {
           "Name": "Print Progress"
@@ -15,6 +16,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.remaining",
       "Name": "Time Remaining",
+      "Tooltip": "Show the estimated time left.",
       "States": [
         {
           "Name": "Time Remaining"
@@ -23,16 +25,18 @@
     },
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.eta",
-      "Name": "Estimated Finish",
+      "Name": "Estimated Finish Time",
+      "Tooltip": "Show the estimated finish time in local time.",
       "States": [
         {
-          "Name": "Estimated Finish"
+          "Name": "Estimated Finish Time"
         }
       ]
     },
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.nozzle",
       "Name": "Nozzle Temperature",
+      "Tooltip": "Show the current and target nozzle temperatures.",
       "States": [
         {
           "Name": "Nozzle Temperature"
@@ -42,6 +46,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.bed",
       "Name": "Bed Temperature",
+      "Tooltip": "Show the current and target bed temperatures.",
       "States": [
         {
           "Name": "Bed Temperature"
@@ -51,6 +56,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.chamber",
       "Name": "Chamber Temperature",
+      "Tooltip": "Show the chamber temperature.",
       "States": [
         {
           "Name": "Chamber Temperature"
@@ -60,6 +66,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.layers",
       "Name": "Print Layers",
+      "Tooltip": "Show the current and total layer counts.",
       "States": [
         {
           "Name": "Print Layers"
@@ -69,6 +76,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.fan",
       "Name": "Part Fan Speed",
+      "Tooltip": "Show the part cooling fan speed.",
       "States": [
         {
           "Name": "Part Fan Speed"
@@ -78,6 +86,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.status",
       "Name": "Print Status",
+      "Tooltip": "Show the current print state.",
       "States": [
         {
           "Name": "Print Status"
@@ -87,6 +96,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.online",
       "Name": "Printer Online",
+      "Tooltip": "Check whether the printer is online.",
       "States": [
         {
           "Name": "Printer Online"
@@ -96,6 +106,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.job",
       "Name": "Current Job",
+      "Tooltip": "Show the current job name and progress.",
       "States": [
         {
           "Name": "Current Job"
@@ -105,6 +116,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.reconnect",
       "Name": "Connection / Reconnect",
+      "Tooltip": "Show the connection status. Press to reconnect.",
       "States": [
         {
           "Name": "Connection / Reconnect"
@@ -114,6 +126,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsOverview",
       "Name": "AMS Overview",
+      "Tooltip": "View filament colors across AMS units. Press to change pages.",
       "States": [
         {
           "Name": "AMS Overview"
@@ -123,6 +136,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsSlot",
       "Name": "AMS Slot",
+      "Tooltip": "Check the selected AMS slot or external spool.",
       "States": [
         {
           "Name": "AMS Slot"
@@ -131,16 +145,18 @@
     },
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsCurrent",
-      "Name": "Current Filament",
+      "Name": "Active Filament",
+      "Tooltip": "Show the filament in use and how much remains.",
       "States": [
         {
-          "Name": "Current Filament"
+          "Name": "Active Filament"
         }
       ]
     },
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsEnvironment",
       "Name": "AMS Climate",
+      "Tooltip": "Show AMS temperature and humidity.",
       "States": [
         {
           "Name": "AMS Climate"
@@ -150,6 +166,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.amsDrying",
       "Name": "AMS Drying",
+      "Tooltip": "Check drying status and time left.",
       "States": [
         {
           "Name": "AMS Drying"
@@ -159,6 +176,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerPrev",
       "Name": "Previous Printer",
+      "Tooltip": "Switch to the previous printer.",
       "States": [
         {
           "Name": "Previous Printer"
@@ -168,6 +186,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerNext",
       "Name": "Next Printer",
+      "Tooltip": "Switch to the next printer.",
       "States": [
         {
           "Name": "Next Printer"
@@ -177,6 +196,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerSelect",
       "Name": "Select Printer",
+      "Tooltip": "Switch to the printer assigned to this key.",
       "States": [
         {
           "Name": "Select Printer"
@@ -186,6 +206,7 @@
     {
       "UUID": "com.ulanzi.ulanzistudio.bambudeck.printerCurrent",
       "Name": "Current Printer",
+      "Tooltip": "Show the active printer and its connection status.",
       "States": [
         {
           "Name": "Current Printer"

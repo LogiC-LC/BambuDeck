@@ -59,15 +59,20 @@ function normalizeCloud(input) {
   return { region, key, printers, monitored, activeSerial, printer: entries.get(activeSerial) ?? null };
 }
 
-export class ConfigStore {
-  constructor(dir = process.env.BAMBUDECK_CONFIG_DIR || join(process.platform === 'win32'
+export function configDirectory() {
+  return process.env.BAMBUDECK_CONFIG_DIR || join(process.platform === 'win32'
     ? (process.env.LOCALAPPDATA || join(homedir(), 'AppData', 'Local'))
-    : join(homedir(), 'Library', 'Application Support'), 'BambuDeck')) {
+    : join(homedir(), 'Library', 'Application Support'), 'BambuDeck');
+}
+
+export class ConfigStore {
+  constructor(dir = configDirectory()) {
     this.dir = dir;
     this.file = join(dir, 'settings.json');
     this.settings = normalizeSettings();
     try {
       const bytes = readFileSync(this.file);
+      this.hasFile = true;
       const original = JSON.parse(bytes);
       if (original === null || typeof original !== 'object' || Array.isArray(original)
           || (original.schemaVersion !== undefined && original.schemaVersion !== schemaVersion)) {

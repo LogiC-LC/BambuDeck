@@ -7,9 +7,9 @@ const service = 'BambuDeck.Cloud';
 const account = 'BambuDeck';
 const windowsBridge = new URL('./credential-manager.ps1', import.meta.url);
 
-function run(command, args, input) {
+function run(command, args, input, signal) {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn(command, args, { signal, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
     const timer = setTimeout(() => child.kill(), 30000);
     const replies = { out: '', err: '' };
     for (const [stream, key] of [[child.stdout, 'out'], [child.stderr, 'err']]) {
@@ -49,14 +49,14 @@ export function credentialVault({ platform = process.platform, execute = run } =
     const windows = process.env.SystemRoot || process.env.WINDIR;
     const powerShell = windows ? join(windows, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe') : 'powershell.exe';
     const bridge = readFileSync(windowsBridge, 'utf8');
-    const perform = (op, input) => {
+    const perform = (op, input, signal) => {
       // Inline the fixed script to keep the user's PowerShell policy intact.
       const script = `& {\n${bridge}\n} -Operation '${op}'`;
-      return execute(powerShell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], input);
+      return execute(powerShell, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], input, signal);
     };
     return {
-      async read() {
-        const reply = await perform('get');
+      async read(signal) {
+        const reply = await perform('get', undefined, signal);
         if (reply.code === 3) return null;
         return reply.code === 0 ? decode(reply.out.trim()) : fail();
       },
@@ -76,8 +76,8 @@ export function credentialVault({ platform = process.platform, execute = run } =
     const selectors = ['-s', service, '-a', account];
     const missing = (reply) => reply.code === 44
       || (reply.code === 1 && /specified item could not be found in the keychain/i.test(reply.err));
-    const read = async () => {
-      const reply = await execute('security', ['find-generic-password', ...selectors, '-w']);
+    const read = async (signal) => {
+      const reply = await execute('security', ['find-generic-password', ...selectors, '-w'], undefined, signal);
       if (missing(reply)) return null;
       return reply.code === 0 ? decode(reply.out.trim()) : fail();
     };

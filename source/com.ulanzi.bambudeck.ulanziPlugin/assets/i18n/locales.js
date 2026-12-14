@@ -5,13 +5,27 @@ const localeApi = (() => {
   const codes = Object.keys(data);
   const byLanguage = new Map(codes.map((code) => [data[code].tag.split('-')[0].toLowerCase(), code]));
 
-  function normalize(value, fallback = 'zh_CN') {
-    return typeof value === 'string'
-      ? byLanguage.get(value.trim().toLowerCase().split(/[-_]/, 1)[0]) ?? fallback
-      : fallback;
+  function normalize(value) {
+    if (typeof value !== 'string') return 'en';
+    const [language, scriptOrRegion] = value.trim().toLowerCase().split(/[-_]/);
+    if (language === 'zh') {
+      if (['hant', 'hk', 'tw', 'mo'].includes(scriptOrRegion)) return 'zh_HK';
+      if (!scriptOrRegion || ['hans', 'cn', 'sg'].includes(scriptOrRegion)) return 'zh_CN';
+      return 'en';
+    }
+    return byLanguage.get(language) ?? 'en';
   }
 
-  return { codes, data, normalize };
+  function guideLanguage(value) {
+    return normalize(value);
+  }
+
+  // SDK openUrl accepts a bare local path. Keep both choices even without a query string.
+  function guideFile(language, region) {
+    return 'token-' + guideLanguage(language) + '-' + (region === 'cn' ? 'cn' : 'international') + '.html';
+  }
+
+  return { codes, data, normalize, guideLanguage, guideFile };
 })();
 
 if (typeof module === 'object') module.exports = localeApi;

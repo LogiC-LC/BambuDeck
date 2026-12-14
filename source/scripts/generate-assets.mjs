@@ -12,20 +12,20 @@ const icons = join(plugin, 'assets', 'icons');
 mkdirSync(previews, { recursive: true });
 mkdirSync(icons, { recursive: true });
 
-const codes = ['zh_CN', 'en', 'de_DE', 'es_ES', 'ja_JP', 'ko_KR', 'pt_PT'];
+const codes = ['zh_CN', 'zh_HK', 'en', 'de_DE', 'es_ES', 'ja_JP', 'ko_KR', 'pt_PT'];
 const locales = Object.fromEntries(codes.map((code) => [
   code, JSON.parse(readFileSync(join(sourceRoot, 'i18n', `${code}.json`), 'utf8'))
 ]));
 const standard = locales.en;
 for (const [code, data] of Object.entries(locales)) {
-  for (const section of ['keys', 'inspector', 'guide']) {
+  for (const section of ['keys', 'inspector', 'guide', 'catalogue', 'tooltips']) {
     const keys = Object.keys(data[section]).sort();
     if (JSON.stringify(keys) !== JSON.stringify(Object.keys(standard[section]).sort())
       || !Object.values(data[section]).every((entry) => typeof entry === 'string' && entry.trim())) {
       throw new Error(`Incomplete ${section} localization for ${code}`);
     }
   }
-  if (data.catalogue.length !== 21) throw new Error(`Expected twenty-one action names for ${code}`);
+  if (!data.description?.trim() || data.catalogue.length !== 21 || data.tooltips.length !== 21) throw new Error(`Expected twenty-one action names for ${code}`);
 }
 const bundle = "// Generated from source/i18n by npm run assets.\n'use strict';\n" +
   `const bundledCopy = ${JSON.stringify(locales, null, 2)};\n` +
@@ -35,16 +35,39 @@ mkdirSync(shared, { recursive: true });
 writeFileSync(join(shared, 'copy.js'), bundle);
 const { actions, catalogueIcon, displayModel, renderKey } = await import(
   '../com.ulanzi.bambudeck.ulanziPlugin/plugin/render.js');
+const { default: localeApi } = await import('../com.ulanzi.bambudeck.ulanziPlugin/assets/i18n/locales.js');
+const template = readFileSync(join(sourceRoot, 'scripts/token.template.html'), 'utf8');
+function writeGuide(file, language, region) {
+  const { tag, guide } = locales[language || 'en'];
+  const domain = region === 'cn' ? 'makerworld.com.cn' : 'makerworld.com';
+  const values = { ...guide, tag, language, regionCode: region, domain,
+    cnSelected: region === 'cn' ? ' selected' : '',
+    internationalSelected: region === 'cn' ? '' : ' selected',
+    openSite: guide.openSite.replace('{domain}', domain) };
+  const html = template.replace(/{{(\w+)}}/g, (_, key) => values[key]
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;'));
+  writeFileSync(join(plugin, 'property-inspector/help', file), html);
+}
+writeGuide('token.html', '', '');
+for (const language of new Set(codes.map(localeApi.guideLanguage))) {
+  for (const region of ['cn', 'international']) writeGuide(localeApi.guideFile(language, region), language, region);
+}
+
 const manifest = {
-  Author: 'Bambu Deck', Name: 'Bambu Deck', Category: 'Bambu Deck', Description: locales.zh_CN.description,
+  Author: 'Bambu Deck', Name: 'Bambu Deck', Category: 'Bambu Deck', Description: standard.description,
   Icon: 'assets/icons/online.svg', CategoryIcon: 'assets/icons/online.svg',
+  Banner: [
+    'assets/banners/BambuDeck-01-print-monitor.png',
+    'assets/banners/BambuDeck-02-actions.png',
+    'assets/banners/BambuDeck-03-ams.png'
+  ],
   Version: version, UUID: uuid, CodePath: 'plugin/app.js', Type: 'JavaScript',
   OS: [{ Platform: 'windows', MinimumVersion: '10' }, { Platform: 'mac', MinimumVersion: '12.0' }],
   Software: { MinVersion: '3.0.11' },
   Actions: actions.map((id, i) => ({
-    Name: locales.zh_CN.catalogue[i], UUID: `${uuid}.${id}`, Icon: `assets/icons/${id}.svg`,
+    Name: standard.catalogue[i], Tooltip: standard.tooltips[i], UUID: `${uuid}.${id}`, Icon: `assets/icons/${id}.svg`,
     Controllers: ['Keypad'], PropertyInspectorPath: 'property-inspector/inspector.html',
-    States: [{ Name: locales.zh_CN.catalogue[i], Image: `assets/icons/${id}.svg` }]
+    States: [{ Name: standard.catalogue[i], Image: `assets/icons/${id}.svg` }]
   }))
 };
 const writeJson = (file, data) => writeFileSync(join(plugin, file), JSON.stringify(data, null, 2) + '\n');
@@ -53,7 +76,7 @@ for (const [language, data] of Object.entries(locales)) {
   const localized = {
     Name: manifest.Name, Category: manifest.Category, Description: data.description,
     Actions: actions.map((id, i) => ({
-      UUID: `${uuid}.${id}`, Name: data.catalogue[i],
+      UUID: `${uuid}.${id}`, Name: data.catalogue[i], Tooltip: data.tooltips[i],
       States: [{ Name: data.catalogue[i] }]
     }))
   };
@@ -81,7 +104,7 @@ const sample = {
     ]
   }
 };
-const samples = actions.map((id) => [id, renderKey(id, displayModel(id, sample, 'zh_CN', now))]);
+const samples = actions.map((id) => [id, renderKey(id, displayModel(id, sample, 'zh_CN', now), 'zh_CN')]);
 for (const [id, svg] of samples) writeFileSync(join(previews, `${id}.svg`), svg);
 
 function overview(filename, title, subtitle, cards, columns) {
@@ -103,4 +126,4 @@ const states = [
   ['online', { link: 'offline' }], ['nozzle', { ...sample, freshness: 'stale' }]
 ];
 overview('states.svg', 'Bambu Deck · 状态预览', '模拟数据 · 打印状态、零值与连接状态', states.map(([id, data]) =>
-  renderKey(id, displayModel(id, data, 'zh_CN', now))), 4);
+  renderKey(id, displayModel(id, data, 'zh_CN', now), 'zh_CN')), 4);
